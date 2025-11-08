@@ -1816,7 +1816,9 @@
       "xp": "{{xp}} XP",
       "damage": "-{{damage}} HP on fail",
       "questionNumber": "Question {{index}}",
-      "correct": "correct answer"
+      "correct": "correct answer",
+      "playerHp": "Player HP",
+      "enemyHp": "Enemy HP"
     },
     "coursePrefix": "Course:",
     "noEnemies": "No enemies have been generated for this dungeon yet.",
@@ -1825,7 +1827,8 @@
       "generate": "Generate dungeon",
       "generating": "Generating...",
       "regenerate": "Regenerate dungeon",
-      "regenerating": "Regenerating..."
+      "regenerating": "Regenerating...",
+      "continue": "Continue"
     },
     "loading": {
       "title": "Preparing your dungeon",
@@ -1838,6 +1841,25 @@
     "error": {
       "title": "Unable to load dungeon",
       "description": "Please try again in a moment or refresh the page."
+    },
+    "player": {
+      "name": "Hero"
+    },
+    "modals": {
+      "question": {
+        "title": "Enemy prepares an attack!",
+        "explanation": "Explanation",
+        "noExplanation": "No explanation provided."
+      },
+      "victory": {
+        "title": "Enemy defeated!",
+        "finalTitle": "Dungeon cleared!",
+        "description": "You gained {{xp}} XP."
+      },
+      "defeat": {
+        "title": "You were defeated",
+        "description": "Use the buttons below to try again."
+      }
     }
   },
   "lessonPreview": {

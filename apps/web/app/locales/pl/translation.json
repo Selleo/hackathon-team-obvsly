@@ -1805,7 +1805,9 @@
       "xp": "{{xp}} XP",
       "damage": "-{{damage}} HP za błąd",
       "questionNumber": "Pytanie {{index}}",
-      "correct": "poprawna odpowiedź"
+      "correct": "poprawna odpowiedź",
+      "playerHp": "Punkty życia",
+      "enemyHp": "Zdrowie przeciwnika"
     },
     "coursePrefix": "Kurs:",
     "noEnemies": "Brak przeciwników w tym dungeonie.",
@@ -1814,7 +1816,8 @@
       "generate": "Generuj dungeon",
       "generating": "Generowanie...",
       "regenerate": "Regeneruj dungeon",
-      "regenerating": "Regenerowanie..."
+      "regenerating": "Regenerowanie...",
+      "continue": "Kontynuuj"
     },
     "loading": {
       "title": "Przygotowujemy dungeon",
@@ -1827,6 +1830,25 @@
     "error": {
       "title": "Nie udało się pobrać dungeonu",
       "description": "Spróbuj ponownie za chwilę lub odśwież stronę."
+    },
+    "player": {
+      "name": "Bohater"
+    },
+    "modals": {
+      "question": {
+        "title": "Wróg szykuje atak!",
+        "explanation": "Wyjaśnienie",
+        "noExplanation": "Brak dodatkowego wyjaśnienia."
+      },
+      "victory": {
+        "title": "Przeciwnik pokonany!",
+        "finalTitle": "Dungeon ukończony!",
+        "description": "Zdobywasz {{xp}} punktów doświadczenia."
+      },
+      "defeat": {
+        "title": "Zostałeś pokonany",
+        "description": "Wygeneruj nowy dungeon lub spróbuj jeszcze raz."
+      }
     }
   },
   "lessonPreview": {
