@@ -1,8 +1,6 @@
 import "dotenv/config";
 import { NestFactory } from "@nestjs/core";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
-import * as Sentry from "@sentry/node";
-import { nodeProfilingIntegration } from "@sentry/profiling-node";
 import cookieParser from "cookie-parser";
 import { patchNestJsSwagger, applyFormats } from "nestjs-typebox";
 
@@ -17,8 +15,14 @@ import { setupValidation } from "./utils/setup-validation";
 patchNestJsSwagger();
 applyFormats();
 
-async function bootstrap() {
-  startInstrumentation();
+async function setupSentry() {
+  if (!process.env.SENTRY_DSN) {
+    return;
+  }
+
+  const Sentry = await import("@sentry/node");
+  const { nodeProfilingIntegration } = await import("@sentry/profiling-node");
+
   Sentry.init({
     dsn: process.env.SENTRY_DSN,
     integrations: [nodeProfilingIntegration()],
@@ -30,6 +34,11 @@ async function bootstrap() {
   Sentry.setTags({
     version,
   });
+}
+
+async function bootstrap() {
+  startInstrumentation();
+  await setupSentry();
 
   const app = await NestFactory.create(AppModule, {
     rawBody: true,
