@@ -77,6 +77,7 @@ const defineRoles = <R extends UserRole[]>(roles: [...R]) => roles;
 const ALL_ROLES = defineRoles([USER_ROLE.admin, USER_ROLE.contentCreator, USER_ROLE.student]);
 const ADMIN_ONLY = defineRoles([USER_ROLE.admin]);
 const ADMIN_AND_CONTENT_CREATOR = defineRoles([USER_ROLE.admin, USER_ROLE.contentCreator]);
+const STUDENT_ONLY = defineRoles([USER_ROLE.student]);
 
 export const routeAccessConfig = createRouteConfig({
   "auth/login": ALL_ROLES,
@@ -93,6 +94,7 @@ export const routeAccessConfig = createRouteConfig({
   //Client and public
   "course/:id": ALL_ROLES,
   courses: ALL_ROLES,
+  play: STUDENT_ONLY,
 
   // Admin part
   "admin/courses": ADMIN_AND_CONTENT_CREATOR,

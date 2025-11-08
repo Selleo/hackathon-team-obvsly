@@ -4580,6 +4580,23 @@
         }
       }
     },
+    "/api/dungeons/regenerate": {
+      "post": {
+        "operationId": "DungeonController_regenerateDungeon",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegenerateDungeonResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/announcements": {
       "get": {
         "operationId": "AnnouncementsController_getAllAnnouncements",
@@ -15862,6 +15879,160 @@
         ]
       },
       "GenerateDungeonResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "userId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "forDate": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "maxHp": {
+                "type": "number"
+              },
+              "enemies": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "position": {
+                      "type": "number"
+                    },
+                    "kind": {
+                      "anyOf": [
+                        {
+                          "const": "mob",
+                          "type": "string"
+                        },
+                        {
+                          "const": "boss",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "courseId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "courseTitle": {
+                      "type": "string"
+                    },
+                    "xpReward": {
+                      "type": "number"
+                    },
+                    "damageOnFail": {
+                      "type": "number"
+                    },
+                    "questions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "lessonId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "question": {
+                            "type": "string"
+                          },
+                          "explanation": {
+                            "type": "string"
+                          },
+                          "difficulty": {
+                            "anyOf": [
+                              {
+                                "const": "easy",
+                                "type": "string"
+                              },
+                              {
+                                "const": "medium",
+                                "type": "string"
+                              },
+                              {
+                                "const": "hard",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "answers": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "label": {
+                                  "type": "string"
+                                },
+                                "content": {
+                                  "type": "string"
+                                },
+                                "isCorrect": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "label",
+                                "content",
+                                "isCorrect"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "lessonId",
+                          "question",
+                          "difficulty",
+                          "answers"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "position",
+                    "kind",
+                    "courseId",
+                    "xpReward",
+                    "damageOnFail",
+                    "questions"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "userId",
+              "forDate",
+              "status",
+              "maxHp",
+              "enemies"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "RegenerateDungeonResponse": {
         "type": "object",
         "properties": {
           "data": {

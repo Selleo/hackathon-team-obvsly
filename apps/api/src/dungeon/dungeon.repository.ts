@@ -31,6 +31,18 @@ import type {
 export class DungeonRepository {
   constructor(@Inject("DB") private readonly db: DatabasePg) {}
 
+  private parseJsonValue<T>(value: unknown): T | null {
+    if (!value) return null;
+    if (typeof value === "string") {
+      try {
+        return JSON.parse(value) as T;
+      } catch {
+        return null;
+      }
+    }
+    return value as T;
+  }
+
   async getUserEnrollments(
     userId: UUIDType,
     dbInstance: DatabasePg = this.db,
@@ -177,6 +189,18 @@ export class DungeonRepository {
       });
 
     return dungeon;
+  }
+
+  async deleteDungeonForDate(
+    userId: UUIDType,
+    forDate: Date,
+    dbInstance: DatabasePg = this.db,
+  ): Promise<void> {
+    const forDateValue = forDate.toISOString().split("T")[0]!;
+
+    await dbInstance
+      .delete(dailyDungeons)
+      .where(and(eq(dailyDungeons.userId, userId), eq(dailyDungeons.forDate, forDateValue)));
   }
 
   async insertDungeonEnemies(
@@ -328,11 +352,16 @@ export class DungeonRepository {
     }, {});
 
     const questionMap = questions.reduce<Record<string, DungeonQuestionResponse[]>>((acc, question) => {
-      const lmsRef = (question.lmsRef ?? {}) as { lessonId?: UUIDType };
+      const lmsRef = this.parseJsonValue<{ lessonId?: UUIDType }>(question.lmsRef);
+      const lessonId = lmsRef?.lessonId;
+      if (!lessonId) {
+        return acc;
+      }
+
       const optionsForQuestion = optionMap[question.id] ?? [];
       const enriched: DungeonQuestionResponse = {
         id: question.id,
-        lessonId: (lmsRef.lessonId ?? "") as UUIDType,
+        lessonId,
         question: question.question,
         explanation: question.explanation ?? undefined,
         difficulty: question.difficulty as QuestionDifficulty,

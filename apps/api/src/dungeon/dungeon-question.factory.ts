@@ -39,7 +39,7 @@ const questionSchema = jsonSchema({
             },
           },
         },
-        required: ["lessonId", "question", "answers", "difficulty"],
+        required: ["lessonId", "question", "explanation", "answers", "difficulty"],
         additionalProperties: false,
       },
     },
@@ -132,6 +132,7 @@ export class DungeonQuestionFactory {
 
     return `You are an experienced biology teacher who prepares engaging quiz questions.
 Always return EXACT JSON that follows the provided schema.
+Every question must include an explanation string (write "Reasoning not available" if you cannot provide one).
 Difficulty field should be set to "${difficulty}" for every generated question.
 Each question must have exactly one correct option marked with isCorrect=true.`;
   }
@@ -198,7 +199,7 @@ Summary: ${summary}`;
 
     const allowedLessonIds = new Set(contexts.map((context) => context.lessonId));
 
-    questions.forEach((question, index) => {
+    for (const question of questions) {
       if (!allowedLessonIds.has(question.lessonId)) {
         throw new Error("AI referenced an unknown lesson in dungeon question");
       }
@@ -211,10 +212,6 @@ Summary: ${summary}`;
       if (correctAnswers.length !== 1) {
         throw new Error("Each question must have exactly one correct answer");
       }
-
-      if (lessonPlan[index] && question.lessonId !== lessonPlan[index]) {
-        throw new Error("Question order does not follow requested lesson plan");
-      }
-    });
+    }
   }
 }

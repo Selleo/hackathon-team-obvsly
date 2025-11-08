@@ -24,4 +24,11 @@ export class DungeonController {
     const data = await this.dungeonService.generateForUser(userId);
     return { data };
   }
+
+  @Post("regenerate")
+  @Validate({ response: dungeonResponseSchema })
+  async regenerateDungeon(@CurrentUser("userId") userId: UUIDType) {
+    const data = await this.dungeonService.regenerateForUser(userId);
+    return { data };
+  }
 }

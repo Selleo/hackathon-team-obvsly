@@ -135,6 +135,7 @@
     "groups": "Groups",
     "providerInformation": "Information",
     "announcements": "Announcements",
+    "play": "Play",
     "promotionCodes": "Promotion Codes",
     "manage": "Manage",
     "ariaLabels": {
@@ -1795,7 +1796,49 @@
     "categoryDetails": "Category Details",
     "categories": "Categories",
     "createNewCourse": "Create New Course",
-    "admin": "Admin"
+    "admin": "Admin",
+    "play": "Play"
+  },
+  "gamePage": {
+    "title": "Daily Dungeon",
+    "subtitle": "Gamified practice",
+    "description": "Each dungeon is generated from your in-progress lessons. Use it to quickly review the most recent material.",
+    "dailyDungeon": "Your personalized dungeon",
+    "fields": {
+      "date": "Generated for",
+      "maxHp": "Max HP",
+      "status": "Status",
+      "enemyCount": "Enemies"
+    },
+    "labels": {
+      "boss": "Boss",
+      "mob": "Mob",
+      "xp": "{{xp}} XP",
+      "damage": "-{{damage}} HP on fail",
+      "questionNumber": "Question {{index}}",
+      "correct": "correct answer"
+    },
+    "coursePrefix": "Course:",
+    "noEnemies": "No enemies have been generated for this dungeon yet.",
+    "enemyHeading": "Enemy {{position}} · {{kind}}",
+    "actions": {
+      "generate": "Generate dungeon",
+      "generating": "Generating...",
+      "regenerate": "Regenerate dungeon",
+      "regenerating": "Regenerating..."
+    },
+    "loading": {
+      "title": "Preparing your dungeon",
+      "description": "We are collecting your courses and generating fresh questions."
+    },
+    "empty": {
+      "title": "No dungeon available",
+      "description": "Start at least one lesson to unlock your daily dungeon."
+    },
+    "error": {
+      "title": "Unable to load dungeon",
+      "description": "Please try again in a moment or refresh the page."
+    }
   },
   "lessonPreview": {
     "breadcrumbs": {

@@ -45,6 +45,11 @@ export const getNavigationConfig = (t: TFunction): NavigationGroups[] => [
         path: "courses",
         iconName: "Course",
       },
+      {
+        label: t("navigationSideBar.play"),
+        path: "play",
+        iconName: "Play",
+      },
     ],
   },
   {

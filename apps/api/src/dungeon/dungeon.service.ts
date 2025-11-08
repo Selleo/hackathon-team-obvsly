@@ -42,15 +42,31 @@ export class DungeonService {
     return payload;
   }
 
-  async generateForUser(userId: UUIDType, referenceDate = new Date()): Promise<DungeonResponse> {
+  async generateForUser(
+    userId: UUIDType,
+    referenceDate = new Date(),
+    options?: { force?: boolean },
+  ): Promise<DungeonResponse> {
     const forDate = startOfDay(referenceDate);
 
-    const existingDungeon = await this.dungeonRepository.findDungeonForDate(userId, forDate);
-    if (existingDungeon) {
-      const payload = await this.dungeonRepository.getDungeonPayload(existingDungeon.id);
-      if (payload) return payload;
+    if (!options?.force) {
+      const existingDungeon = await this.dungeonRepository.findDungeonForDate(userId, forDate);
+      if (existingDungeon) {
+        const payload = await this.dungeonRepository.getDungeonPayload(existingDungeon.id);
+        if (payload) return payload;
+      }
     }
 
+    return this.createDungeonForUser(userId, forDate);
+  }
+
+  async regenerateForUser(userId: UUIDType, referenceDate = new Date()) {
+    const forDate = startOfDay(referenceDate);
+    await this.dungeonRepository.deleteDungeonForDate(userId, forDate);
+    return this.generateForUser(userId, referenceDate, { force: true });
+  }
+
+  private async createDungeonForUser(userId: UUIDType, forDate: Date) {
     const enrollments = await this.dungeonRepository.getUserEnrollments(userId);
     if (!enrollments.length) {
       throw new BadRequestException("Użytkownik nie jest zapisany na żaden kurs");

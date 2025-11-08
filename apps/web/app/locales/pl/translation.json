@@ -130,6 +130,7 @@
     "profile": "Profil",
     "dashboard": "Panel główny",
     "courses": "Kursy",
+    "play": "Graj",
     "findInApplication": "Znajdź w aplikacji",
     "categories": "Kategorie",
     "users": "Użytkownicy",
@@ -1784,7 +1785,49 @@
     "categoryDetails": "Informacje o kategorii",
     "categories": "Kategorie",
     "createNewCourse": "Utwórz nowy kurs",
-    "admin": "Administrator"
+    "admin": "Administrator",
+    "play": "Graj"
+  },
+  "gamePage": {
+    "title": "Codzienny dungeon",
+    "subtitle": "Ćwicz jak w grze",
+    "description": "Dungeon powstaje z lekcji, które rozpocząłeś lub ukończyłeś. To szybki sposób na powtórkę materiału.",
+    "dailyDungeon": "Twój spersonalizowany dungeon",
+    "fields": {
+      "date": "Dotyczy dnia",
+      "maxHp": "Maksymalne HP",
+      "status": "Status",
+      "enemyCount": "Liczba przeciwników"
+    },
+    "labels": {
+      "boss": "Boss",
+      "mob": "Mob",
+      "xp": "{{xp}} XP",
+      "damage": "-{{damage}} HP za błąd",
+      "questionNumber": "Pytanie {{index}}",
+      "correct": "poprawna odpowiedź"
+    },
+    "coursePrefix": "Kurs:",
+    "noEnemies": "Brak przeciwników w tym dungeonie.",
+    "enemyHeading": "Przeciwnik {{position}} · {{kind}}",
+    "actions": {
+      "generate": "Generuj dungeon",
+      "generating": "Generowanie...",
+      "regenerate": "Regeneruj dungeon",
+      "regenerating": "Regenerowanie..."
+    },
+    "loading": {
+      "title": "Przygotowujemy dungeon",
+      "description": "Zbieramy Twoje kursy i tworzymy nowe pytania."
+    },
+    "empty": {
+      "title": "Brak dungeonu",
+      "description": "Rozpocznij przynajmniej jedną lekcję, aby odblokować dungeon."
+    },
+    "error": {
+      "title": "Nie udało się pobrać dungeonu",
+      "description": "Spróbuj ponownie za chwilę lub odśwież stronę."
+    }
   },
   "lessonPreview": {
     "breadcrumbs": {
