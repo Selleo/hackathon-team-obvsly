@@ -30,6 +30,6 @@ import { StudentLessonProgressModule } from "src/studentLessonProgress/studentLe
     RagService,
     RagRepository,
   ],
-  exports: [AiService, AiRepository],
+  exports: [AiService, AiRepository, ChatService],
 })
 export class AiModule {}

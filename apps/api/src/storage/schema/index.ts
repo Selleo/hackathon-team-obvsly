@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   bigint,
   boolean,
@@ -18,8 +19,6 @@ import {
   varchar,
   vector,
 } from "drizzle-orm/pg-core";
-
-import { sql } from "drizzle-orm";
 
 import { USER_ROLES } from "src/user/schemas/userRoles";
 

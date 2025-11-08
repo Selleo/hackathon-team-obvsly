@@ -30,6 +30,7 @@ import { EmailModule } from "./common/emails/emails.module";
 import { JwtAuthGuard } from "./common/guards/jwt-auth.guard";
 import { StagingGuard } from "./common/guards/staging.guard";
 import { CourseModule } from "./courses/course.module";
+import { DungeonModule } from "./dungeon/dungeon.module";
 import { EventsModule } from "./events/events.module";
 import { FileModule } from "./file/files.module";
 import { GroupModule } from "./group/group.module";
@@ -115,6 +116,7 @@ import { UserModule } from "./user/user.module";
     ScormModule,
     CacheModule,
     AiModule,
+    DungeonModule,
     SettingsModule,
     CertificatesModule,
     AnnouncementsModule,

@@ -1,6 +1,7 @@
 import { observe, updateActiveObservation } from "@langfuse/tracing";
 import { Injectable } from "@nestjs/common";
 import { generateObject, generateText, jsonSchema } from "ai";
+
 import { MAX_TOKENS } from "src/ai/ai.constants";
 import { PromptService } from "src/ai/services/prompt.service";
 import {
@@ -84,4 +85,52 @@ export class ChatService {
 
     return { ...result, percentage, passed };
   }
+
+  async generateStructuredObject<T>({
+    system,
+    prompt,
+    schema,
+    temperature = 0.4,
+  }: StructuredObjectParams): Promise<T> {
+    return observe(
+      async () => {
+        await this.promptService.isNotEmpty(prompt);
+        const provider = await this.promptService.getOpenAI();
+
+        try {
+          const result = await generateObject({
+            model: provider(OPENAI_MODELS.BASIC, { structuredOutputs: true }),
+            schema,
+            temperature,
+            system,
+            prompt,
+            experimental_telemetry: { isEnabled: true },
+          });
+
+          updateActiveObservation({ input: { system, prompt }, output: result.object });
+
+          return result.object as T;
+        } catch (error) {
+          updateActiveObservation({
+            level: "ERROR",
+            statusMessage: error instanceof Error ? error.message : "Unknown structured generation error",
+          });
+
+          throw new Error(
+            `Failed to generate structured object: ${
+              error instanceof Error ? error.message : "Unknown error"
+            }`,
+          );
+        }
+      },
+      { name: "Structured Generation", asType: "generation" },
+    )();
+  }
+}
+
+interface StructuredObjectParams {
+  system: string;
+  prompt: string;
+  schema: ReturnType<typeof jsonSchema>;
+  temperature?: number;
 }
