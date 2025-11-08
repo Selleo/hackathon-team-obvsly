@@ -49,34 +49,41 @@ export async function createNiceCourses(
 
     const createdAt = faker.date.past({ years: 1, refDate: new Date() }).toISOString();
 
-    // --- create stripe product and price ---
+    // --- create stripe product and price (skip if Stripe is not configured) ---
     let stripeProductId = null;
     let stripePriceId = null;
 
-    const stripeService = new StripeService(new EnvService(new EnvRepository(db)));
-    const existingStripeProduct = await stripeService.searchProducts({
-      query: `name:\'${courseData.title}\'`,
-    });
+    try {
+      const stripeService = new StripeService(new EnvService(new EnvRepository(db)));
+      await stripeService.getClient(); // This will throw if Stripe is not configured
 
-    // if product exists, search for price
-    if (existingStripeProduct.data.length > 0) {
-      const price = await stripeService.searchPrices({
-        query: `product:\'${existingStripeProduct.data?.[0].id}\' AND active:\'true\'`,
+      const existingStripeProduct = await stripeService.searchProducts({
+        query: `name:\'${courseData.title}\'`,
       });
 
-      stripeProductId = existingStripeProduct.data?.[0]?.id;
-      stripePriceId = price.data?.[0]?.id;
-    } else {
-      // create product and price
-      const { productId, priceId } = await stripeService.createProduct({
-        name: courseData.title,
-        description: courseData.description,
-        amountInCents: courseData.priceInCents ? courseData.priceInCents : 0,
-        currency: courseData.currency ? courseData.currency : "usd",
-      });
+      // if product exists, search for price
+      if (existingStripeProduct.data.length > 0) {
+        const price = await stripeService.searchPrices({
+          query: `product:\'${existingStripeProduct.data?.[0].id}\' AND active:\'true\'`,
+        });
 
-      stripeProductId = productId;
-      stripePriceId = priceId;
+        stripeProductId = existingStripeProduct.data?.[0]?.id;
+        stripePriceId = price.data?.[0]?.id;
+      } else {
+        // create product and price
+        const { productId, priceId } = await stripeService.createProduct({
+          name: courseData.title,
+          description: courseData.description,
+          amountInCents: courseData.priceInCents ? courseData.priceInCents : 0,
+          currency: courseData.currency ? courseData.currency : "usd",
+        });
+
+        stripeProductId = productId;
+        stripePriceId = priceId;
+      }
+    } catch (error) {
+      // Stripe is not configured, skip Stripe product creation
+      console.log(`Skipping Stripe product creation for course "${courseData.title}" - Stripe is not configured`);
     }
 
     const [course] = await db

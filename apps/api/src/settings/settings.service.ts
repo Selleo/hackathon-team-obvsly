@@ -1,9 +1,8 @@
 import { Inject, Injectable, NotFoundException, UnauthorizedException } from "@nestjs/common";
 import { eq, isNull, sql } from "drizzle-orm";
-
 import { DatabasePg } from "src/common";
 import { FileService } from "src/file/file.service";
-import { settings } from "src/storage/schema";
+import { settings, users } from "src/storage/schema";
 import { USER_ROLES } from "src/user/schemas/userRoles";
 import { settingsToJSONBuildObject } from "src/utils/settings-to-json-build-object";
 
@@ -117,16 +116,28 @@ export class SettingsService {
   }
 
   public async getUserSettings(userId: UUIDType): Promise<SettingsJSONContentSchema> {
-    const [{ settings: userSettings }] = await this.db
+    const [userSettingsResult] = await this.db
       .select({ settings: sql<SettingsJSONContentSchema>`${settings.settings}` })
       .from(settings)
       .where(eq(settings.userId, userId));
 
-    if (!userSettings) {
-      throw new NotFoundException("User settings not found");
+    if (!userSettingsResult) {
+      // User settings don't exist, create them with default values
+      // First, get user role from database
+      const [user] = await this.db
+        .select({ role: sql<UserRole>`${users.role}` })
+        .from(users)
+        .where(eq(users.id, userId));
+
+      if (!user) {
+        throw new NotFoundException("User not found");
+      }
+
+      // Create settings with default values for user's role
+      return await this.createSettingsIfNotExists(userId, user.role);
     }
 
-    return userSettings;
+    return userSettingsResult.settings;
   }
 
   public async updateUserSettings(

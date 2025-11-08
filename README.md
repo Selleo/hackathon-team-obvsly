@@ -100,7 +100,7 @@ Before you begin, make sure you have:
 - Node.js version 20.15.0 (stated in `.tool-versions`)
   - We recommend using [asdf](https://asdf-vm.com/) for version management
 - [pnpm](https://pnpm.io/) package manager
-- [Caddy](https://caddyserver.com/docs/install#homebrew-mac) v2.8.4
+- [Caddy](https://caddyserver.com/docs/install#homebrew-mac) v2.8.4 (optional - see [Running Without Caddy](#running-without-caddy))
 - Docker and Docker Compose
 
 ### Installation
@@ -129,6 +129,44 @@ caddy run
 > ```bash
 > sudo setcap 'cap_net_bind_service=+ep' $(which caddy)
 > ```
+
+#### Running Without Caddy
+
+You can run the project without Caddy. Vite has a built-in proxy that automatically routes `/api` requests to the API server.
+
+1. **Set environment variables:**
+
+   In `apps/web/.env`:
+   ```bash
+   VITE_APP_URL=
+   ```
+
+   In `apps/api/.env`:
+   ```bash
+   CORS_ORIGIN=http://localhost:5173
+   FRONTEND_URL=http://localhost:5173
+   ```
+
+2. **Start the applications:**
+
+   ```bash
+   # Terminal 1: Start API
+   cd apps/api
+   pnpm dev
+
+   # Terminal 2: Start Web App
+   cd apps/web
+   pnpm dev
+   ```
+
+3. **Access the applications:**
+
+   - Web App: `http://localhost:5173`
+   - API: `http://localhost:3000/api`
+   - Swagger: `http://localhost:3000/api`
+
+> [!NOTE]
+> When running without Caddy, you won't have HTTPS or custom domains. The Vite dev server will automatically proxy `/api` requests to the API server on port 3000.
 
 ### Environment Setup
 

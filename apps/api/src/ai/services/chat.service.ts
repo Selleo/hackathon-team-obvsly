@@ -1,7 +1,6 @@
 import { observe, updateActiveObservation } from "@langfuse/tracing";
 import { Injectable } from "@nestjs/common";
 import { generateObject, generateText, jsonSchema } from "ai";
-
 import { MAX_TOKENS } from "src/ai/ai.constants";
 import { PromptService } from "src/ai/services/prompt.service";
 import {

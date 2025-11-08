@@ -2094,4 +2094,208 @@ export const niceCourses: NiceCourseData[] = [
       },
     ],
   },
+  {
+    title: "Biologia",
+    description:
+      "Kompleksowy kurs licealnej biologii prowadzi przez organizację życia, anatomię człowieka, genetykę, ewolucję i ochronę środowiska, łącząc teorię z praktycznymi przykładami.",
+    status: "published",
+    priceInCents: 0,
+    category: "Science",
+    thumbnailS3Key: faker.image.urlPicsumPhotos(),
+    hasCertificate: true,
+    chapters: [
+      {
+        title: "Dział I. Organizacja i chemizm życia",
+        isFreemium: true,
+        lessons: [
+          {
+            type: LESSON_TYPES.TEXT,
+            title: "Hierarchia życia – od komórki do organizmu",
+            description:
+              "Zaczynamy od mikroskopijnej komórki, która buduje tkanki wykonujące wyspecjalizowane zadania. Tkanki tworzą narządy, te współdziałają w układach podtrzymujących życie całego organizmu. Każdy poziom hierarchii dorzuca nową funkcję, dlatego zaburzenie jednego ogniwa wpływa na cały system. Tak buduje się misterna piramida życia.",
+          },
+          {
+            type: LESSON_TYPES.TEXT,
+            title: "Komórka – budowa i funkcje podstawowej jednostki życia",
+            description:
+              "Komórka jest miniaturowym laboratorium. Błona komórkowa pilnuje wymiany, cytoplazma tętni reakcjami, organella jak jądro, mitochondria czy chloroplasty realizują własne role. Współdziałanie tych struktur decyduje, czy komórka podzieli się, wytworzy białka, zgromadzi energię, czy uruchomi mechanizmy obronne.",
+          },
+          {
+            type: LESSON_TYPES.TEXT,
+            title: "Fotosynteza i oddychanie komórkowe – energia w życiu organizmów",
+            description:
+              "Fotosynteza zamienia energię światła w glukozę, której wiązania chemiczne są akumulatorami życia. Odwrotnością jest oddychanie komórkowe, rozbijające cukier i uwalniające ATP. Rośliny łączą oba procesy, zwierzęta polegają na oddychaniu, lecz bilans energii w biosferze pozostaje dodatni dzięki zielonym producentom.",
+          },
+        ],
+      },
+      {
+        title: "Dział II. Różnorodność życia",
+        isFreemium: false,
+        lessons: [
+          {
+            type: LESSON_TYPES.TEXT,
+            title: "Systematyka i klasyfikacja organizmów – zasady podziału",
+            description:
+              "Systematyka porządkuje żywą przyrodę według podobieństwa cech i wspólnego pochodzenia. Gatunki grupujemy w rodzaje, rodziny, rzędy aż do królestw, używając łacińskich nazw binominalnych. Takie rusztowanie pozwala przewidywać właściwości organizmów i śledzić linie ewolucyjne, nawet gdy odkrywamy zupełnie nowe formy życia.",
+          },
+          {
+            type: LESSON_TYPES.TEXT,
+            title: "Rośliny i grzyby – budowa, funkcje i znaczenie w przyrodzie",
+            description:
+              "Rośliny zielone przeprowadzają fotosyntezę, magazynują skrobię i stabilizują gleby swymi korzeniami. Grzyby pozbawione chlorofilu tworzą sieci strzępków, rozkładają martwą materię, wchodzą w mikoryzę z korzeniami i dostarczają minerałów. Razem utrzymują cykl obiegu pierwiastków oraz zapewniają pożywienie dla niezliczonych konsumentów.",
+          },
+          {
+            type: LESSON_TYPES.TEXT,
+            title: "Zwierzęta – przystosowania do różnych środowisk życia",
+            description:
+              "Budowa zwierząt odbija środowisko: ryby mają opływowe kształty i skrzela, ptaki lekkie kości i skrzydła, ssaki futro, gruczoły i rozwinięty mózg. Adaptacje behawioralne, jak migracje, sen zimowy czy społeczne strategie polowań, zwiększają szanse przetrwania. Każda nisza ekologiczna wymusza unikalny zestaw cech i zachowań.",
+          },
+        ],
+      },
+      {
+        title: "Dział III. Organizm człowieka",
+        isFreemium: false,
+        lessons: [
+          {
+            type: LESSON_TYPES.TEXT,
+            title: "Układ ruchu i szkieletowy – współdziałanie kości i mięśni",
+            description:
+              "Kości tworzą rusztowanie chroniące narządy, a stawy działają jak zawiasy i łożyska. Mięśnie przyczepione ścięgnami do kości skracają się pod wpływem impulsów nerwowych i wprawiają ciało w ruch. Dodatkowo szpik kostny wytwarza krew, a mięśnie stabilizują temperaturę, czyniąc układ ruchu wielozadaniowym systemem.",
+          },
+          {
+            type: LESSON_TYPES.TEXT,
+            title: "Układ krążenia i oddechowy – transport i wymiana gazowa",
+            description:
+              "Serce tłoczy krew przez tętnice i żyły, dowożąc tlen oraz składniki odżywcze do każdej komórki. W płucach cienkie pęcherzyki otoczone kapilarami umożliwiają szybkie przenikanie gazów. Hemoglobina wiąże tlen w miejscu wysokiego stężenia i oddaje go w tkankach, odbierając jednocześnie dwutlenek węgla do wydalenia.",
+          },
+          {
+            type: LESSON_TYPES.TEXT,
+            title: "Układ pokarmowy i wydalniczy – trawienie, wchłanianie i wydalanie",
+            description:
+              "Trawienie mechaniczne zaczyna się w jamie ustnej, a enzymatyczne kontynuowane jest w żołądku i jelicie cienkim, gdzie kosmki chłoną składniki do krwi. Nerki filtrują osocze, odzyskują wodę i sole, usuwają toksyczne produkty przemiany materii. Dzięki współpracy obu układów utrzymujemy zasoby energetyczne i czystość środowiska wewnętrznego.",
+          },
+        ],
+      },
+      {
+        title: "Dział IV. Homeostaza",
+        isFreemium: false,
+        lessons: [
+          {
+            type: LESSON_TYPES.TEXT,
+            title: "Równowaga wewnętrzna organizmu – utrzymywanie stałych warunków",
+            description:
+              "Homeostaza to stan dynamicznej równowagi, w którym temperatura, ciśnienie, pH i stężenie glukozy pozostają w wąskich granicach mimo zmiennego otoczenia. Czujniki w naczyniach i narządach wysyłają sygnały korygujące do efektorów. Uderzenie zimnego wiatru uruchamia dreszcze, nadmiar cukru aktywuje wydzielanie insuliny.",
+          },
+          {
+            type: LESSON_TYPES.TEXT,
+            title: "Układ nerwowy i hormonalny – kontrola i regulacja funkcji organizmu",
+            description:
+              "Układ nerwowy działa błyskawicznie, przekazując impulsy przez neurony i synapsy do mięśni czy gruczołów. Hormony uwalniane przez tarczycę, trzustkę lub nadnercza krążą we krwi i oddziałują wolniej, lecz szerzej. Oba systemy współpracują, tworząc sprzężenia zwrotne, które dostrajają rytm serca, wzrost, metabolizm i emocje.",
+          },
+          {
+            type: LESSON_TYPES.TEXT,
+            title: "Choroby i profilaktyka – jak utrzymać homeostazę",
+            description:
+              "Zakażenia, stres lub dieta pełna cukru mogą zaburzyć homeostazę, prowadząc do nadciśnienia, cukrzycy czy stanów zapalnych. Profilaktyka obejmuje szczepienia, ruch, zbilansowane posiłki i regularne badania kontrolne. Wczesne reagowanie na symptomy pozwala układom regulacyjnym wrócić do równowagi, zanim uszkodzenia staną się trwałe.",
+          },
+        ],
+      },
+      {
+        title: "Dział V. Genetyka",
+        isFreemium: false,
+        lessons: [
+          {
+            type: LESSON_TYPES.TEXT,
+            title: "DNA i geny – nośniki informacji genetycznej",
+            description:
+              "Podwójna helisa DNA to biblioteka, w której cztery zasady azotowe zapisują instrukcje budowy białek. Sekwencje tworzą geny podlegające odczytowi i kopiowaniu podczas podziałów komórki. Mechanizmy naprawcze kontrolują poprawność zapisu, a chromatyna zwija się w chromosomy, by precyzyjnie rozdzielić informację między komórki potomne.",
+          },
+          {
+            type: LESSON_TYPES.TEXT,
+            title: "Dziedziczenie cech – od rodziców do potomstwa",
+            description:
+              "Gregor Mendel wykazał, że cechy dziedziczą się zgodnie z prawami segregacji i niezależnej asortacji alleli. W diploidalnym genomie otrzymujemy po jednym allelu od każdego rodzica, a ich kombinacja determinuje fenotyp. Drzewo genealogiczne pomaga przewidywać ryzyko wystąpienia konkretnej cechy w kolejnych pokoleniach.",
+          },
+          {
+            type: LESSON_TYPES.TEXT,
+            title: "Mutacje i choroby genetyczne – przyczyny i skutki",
+            description:
+              "Mutacje to trwałe zmiany materiału genetycznego wywołane błędami replikacji, promieniowaniem lub czynnikami chemicznymi. Niektóre są neutralne lub korzystne, inne prowadzą do chorób takich jak mukowiscydoza czy anemia sierpowata. Diagnostyka molekularna i poradnictwo genetyczne pozwalają wykrywać mutacje i planować terapię.",
+          },
+        ],
+      },
+      {
+        title: "Dział VI. Ewolucja życia",
+        isFreemium: false,
+        lessons: [
+          {
+            type: LESSON_TYPES.TEXT,
+            title: "Dowody ewolucji – skamieniałości i podobieństwa organizmów",
+            description:
+              "Skamieniałości układają się w sekwencje form pośrednich, pokazując zmianę budowy w czasie. Porównawcza anatomia ujawnia narządy homologiczne, a embriologia wskazuje podobne wczesne stadia rozwoju. Analiza DNA potwierdza te związki, ukazując wspólne geny u odległych gatunków i budując molekularne drzewo życia.",
+          },
+          {
+            type: LESSON_TYPES.TEXT,
+            title: "Mechanizmy ewolucji – dobór naturalny i zmienność",
+            description:
+              "Dobór naturalny premiuje osobniki najlepiej dostosowane do lokalnych warunków, zwiększając częstotliwość korzystnych alleli. Zmienność genetyczna pochodzi z mutacji, rekombinacji i przepływu genów między populacjami. Dryf genetyczny przypadkowo modyfikuje pule genów, szczególnie w małych populacjach, nadając ewolucji złożony rytm.",
+          },
+          {
+            type: LESSON_TYPES.TEXT,
+            title: "Człowiek jako wynik procesu ewolucji",
+            description:
+              "Linia homininów dokumentuje stopniowe powiększanie mózgu, pionową postawę i rozwój narzędzi. Homo sapiens odziedziczył geny umożliwiające mowę, myślenie abstrakcyjne i tworzenie kultury, lecz wciąż dzieli większość genomu z innymi naczelnymi. Ewolucyjna przeszłość tłumaczy nasze potrzeby dietetyczne, zachowania społeczne i podatności zdrowotne.",
+          },
+        ],
+      },
+      {
+        title: "Dział VII. Ekologia i ochrona środowiska",
+        isFreemium: false,
+        lessons: [
+          {
+            type: LESSON_TYPES.TEXT,
+            title: "Ekosystem i zależności w przyrodzie – producenci, konsumenci, destruenci",
+            description:
+              "Ekosystem to sieć przepływu energii: producenci wytwarzają materię organiczną, konsumenci kolejnych rzędów przekazują ją dalej, a destruenci rozkładają szczątki do prostych związków. Każdy poziom troficzny traci część energii jako ciepło, dlatego piramidy liczebności i biomasy zwężają się ku górze, ograniczając długość łańcucha.",
+          },
+          {
+            type: LESSON_TYPES.TEXT,
+            title: "Równowaga w przyrodzie – obieg materii i energii",
+            description:
+              "Woda, węgiel, azot i fosfor krążą między atmosferą, glebą, wodami i biomasą. Fotosynteza wiąże dwutlenek węgla, oddychanie i rozkład uwalniają go ponownie, a bakterie nitryfikacyjne przerabiają azot, czyniąc go dostępnym dla roślin. Równowaga zależy od tempa tych procesów i ulega zachwianiu przy nadmiernej eksploatacji zasobów.",
+          },
+          {
+            type: LESSON_TYPES.TEXT,
+            title: "Działalność człowieka a środowisko – zanieczyszczenia i sposoby ochrony",
+            description:
+              "Przemysł, transport i rolnictwo emitują gazy cieplarniane, pyły oraz spływy nawozów, co nasila efekt cieplarniany i eutrofizację wód. Skuteczne strategie ochrony obejmują odnawialne źródła energii, gospodarkę o obiegu zamkniętym, filtry przemysłowe, zieleń miejską i edukację ekologiczną, która zmienia nawyki konsumenckie.",
+          },
+        ],
+      },
+      {
+        title: "Dział VIII. Zagrożenia różnorodności biologicznej",
+        isFreemium: false,
+        lessons: [
+          {
+            type: LESSON_TYPES.TEXT,
+            title: "Znaczenie różnorodności biologicznej",
+            description:
+              "Bioróżnorodność zapewnia stabilność ekosystemów, ponieważ bogactwo gatunków gwarantuje, że funkcje ekologiczne są pełnione nawet podczas kryzysów. Różnorodność genetyczna dostarcza zasobów do hodowli odporniejszych odmian i leków. Utrata choćby jednego gatunku może rozbić relacje pokarmowe i obniżyć odporność całych regionów.",
+          },
+          {
+            type: LESSON_TYPES.TEXT,
+            title: "Zagrożenia dla bioróżnorodności",
+            description:
+              "Najgroźniejsze presje to niszczenie siedlisk, nadmierna eksploatacja zasobów, inwazyjne gatunki oraz zmiany klimatu. Fragmentacja krajobrazu izoluje populacje, utrudniając przepływ genów, a zanieczyszczenia chemiczne akumulują się w łańcuchach pokarmowych. Tempo wymierania rośnie wielokrotnie ponad tło naturalne.",
+          },
+          {
+            type: LESSON_TYPES.TEXT,
+            title: "Formy ochrony przyrody w Polsce i na świecie",
+            description:
+              "Ochrona in situ obejmuje parki narodowe, rezerwaty biosfery i sieć Natura 2000, które zachowują całe ekosystemy. Ex situ to banki genów, ogrody botaniczne i programy hodowli restytucyjnej. Konwencje międzynarodowe CITES czy CBD koordynują działania państw, a udział społeczności lokalnych zwiększa trwałość efektów.",
+          },
+        ],
+      },
+    ],
+  },
 ];

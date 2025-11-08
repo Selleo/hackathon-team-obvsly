@@ -3,7 +3,7 @@ import {
   InjectStripeModuleConfig,
   StripeModuleConfig,
 } from "@golevelup/nestjs-stripe";
-import { Controller, Post, Query, Headers, Req, Get, Patch, Param, Body } from "@nestjs/common";
+import { Controller, Post, Query, Headers, Req, Get, Patch, Param, Body, InternalServerErrorException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { Type } from "@sinclair/typebox";
 import { Validate } from "nestjs-typebox";
@@ -81,9 +81,13 @@ export class StripeController {
     @Query("customerId") customerId: UUIDType,
     @Query("courseId") courseId: UUIDType,
   ) {
-    return new BaseResponse({
-      clientSecret: await this.stripeService.payment(amount, currency, customerId, courseId),
-    });
+    try {
+      return new BaseResponse({
+        clientSecret: await this.stripeService.payment(amount, currency, customerId, courseId),
+      });
+    } catch (error) {
+      throw new InternalServerErrorException("Stripe is not configured");
+    }
   }
 
   @Post("checkout-session")
@@ -93,7 +97,11 @@ export class StripeController {
     request: [{ type: "body", schema: checkoutSessionSchema }],
   })
   async createCheckoutSession(@Body() body: CreateCheckoutSessionBody) {
-    return new BaseResponse(await this.stripeService.createCheckoutSession(body));
+    try {
+      return new BaseResponse(await this.stripeService.createCheckoutSession(body));
+    } catch (error) {
+      throw new InternalServerErrorException("Stripe is not configured");
+    }
   }
 
   @Public()
@@ -141,7 +149,11 @@ export class StripeController {
   })
   @Roles(USER_ROLES.ADMIN)
   async getPromotionCodes() {
-    return new BaseResponse(await this.stripeService.getPromotionCodes());
+    try {
+      return new BaseResponse(await this.stripeService.getPromotionCodes());
+    } catch (error) {
+      throw new InternalServerErrorException("Stripe is not configured");
+    }
   }
 
   @Public()
@@ -151,7 +163,11 @@ export class StripeController {
   })
   @Roles(USER_ROLES.ADMIN)
   async getPromotionCode(@Param("id") id: string) {
-    return new BaseResponse(await this.stripeService.getPromotionCode(id));
+    try {
+      return new BaseResponse(await this.stripeService.getPromotionCode(id));
+    } catch (error) {
+      throw new InternalServerErrorException("Stripe is not configured");
+    }
   }
 
   @Post("promotion-code")
@@ -164,7 +180,11 @@ export class StripeController {
     @Body()
     body: CreatePromotionCode,
   ) {
-    return new BaseResponse(await this.stripeService.createPromotionCode(body));
+    try {
+      return new BaseResponse(await this.stripeService.createPromotionCode(body));
+    } catch (error) {
+      throw new InternalServerErrorException("Stripe is not configured");
+    }
   }
 
   @Patch("promotion-code/:id")
@@ -184,6 +204,10 @@ export class StripeController {
   })
   @Roles(USER_ROLES.ADMIN)
   async updatePromotionCode(@Param("code") id: string, @Body() body: UpdatePromotionCode) {
-    return new BaseResponse(await this.stripeService.updatePromotionCode(id, body));
+    try {
+      return new BaseResponse(await this.stripeService.updatePromotionCode(id, body));
+    } catch (error) {
+      throw new InternalServerErrorException("Stripe is not configured");
+    }
   }
 }

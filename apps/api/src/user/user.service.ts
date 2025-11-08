@@ -692,7 +692,7 @@ export class UserService {
         acc[page] = false;
         return acc;
       },
-      {} as Record<string, boolean>,
+      {} as Record<OnboardingPages, boolean>,
     );
 
     const [updatedOnboarding] = await this.db

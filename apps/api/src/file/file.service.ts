@@ -29,7 +29,10 @@ export class FileService {
   ) {}
 
   async getFileUrl(fileKey: string): Promise<string> {
-    if (!fileKey) return "https://app.lms.localhost/app/assets/placeholders/card-placeholder.jpg";
+    if (!fileKey) {
+      const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
+      return `${frontendUrl}/app/assets/placeholders/card-placeholder.jpg`;
+    }
     if (fileKey.startsWith("https://")) return fileKey;
     if (fileKey.startsWith("bunny-")) {
       const videoId = fileKey.replace("bunny-", "");

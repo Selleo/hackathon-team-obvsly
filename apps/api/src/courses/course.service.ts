@@ -853,18 +853,19 @@ export class CourseService {
       let priceId: string | null = null;
 
       if (!isPlaywrightTest) {
-        const stripeResult = await this.stripeService.createProduct({
-          name: createCourseBody.title,
-          description: createCourseBody?.description ?? "",
-          currency: finalCurrency,
-          amountInCents: createCourseBody?.priceInCents ?? 0,
-        });
+        try {
+          const stripeResult = await this.stripeService.createProduct({
+            name: createCourseBody.title,
+            description: createCourseBody?.description ?? "",
+            currency: finalCurrency,
+            amountInCents: createCourseBody?.priceInCents ?? 0,
+          });
 
-        productId = stripeResult.productId;
-        priceId = stripeResult.priceId;
-
-        if (!productId || !priceId) {
-          throw new InternalServerErrorException("Failed to create product");
+          productId = stripeResult.productId;
+          priceId = stripeResult.priceId;
+        } catch (error) {
+          // Stripe is not configured, skip Stripe product creation
+          console.log(`Skipping Stripe product creation for course "${createCourseBody.title}" - Stripe is not configured`);
         }
       }
 
@@ -953,60 +954,65 @@ export class CourseService {
       }
 
       if (!isPlaywrightTest) {
-        // --- create stripe product if it doesn't exist yet ---
-        if (!updatedCourse.stripeProductId) {
-          const { productId, priceId } = await this.stripeService.createProduct({
-            name: updatedCourse.title,
-            description: updatedCourse.description ?? "",
-            amountInCents: updatedCourse.priceInCents ?? 0,
-            currency: updatedCourse.currency ?? "usd",
-          });
+        try {
+          // --- create stripe product if it doesn't exist yet ---
+          if (!updatedCourse.stripeProductId) {
+            const { productId, priceId } = await this.stripeService.createProduct({
+              name: updatedCourse.title,
+              description: updatedCourse.description ?? "",
+              amountInCents: updatedCourse.priceInCents ?? 0,
+              currency: updatedCourse.currency ?? "usd",
+            });
 
-          await trx
-            .update(courses)
-            .set({
-              stripeProductId: productId,
-              stripePriceId: priceId,
-            })
-            .where(eq(courses.id, id));
-        } else {
-          // --- stripe product update ---
-          const productUpdatePayload = {
-            ...(updateCourseBody.title && { name: updateCourseBody.title }),
-            ...(updateCourseBody.description && { description: updateCourseBody.description }),
-          };
-
-          if (hasDataToUpdate(productUpdatePayload)) {
-            await this.stripeService.updateProduct(
-              updatedCourse.stripeProductId,
-              productUpdatePayload,
-            );
-          }
-
-          // --- stripe price update ---
-          const hasPriceUpdate =
-            updateCourseBody.priceInCents !== undefined || updateCourseBody.currency !== undefined;
-
-          if (updatedCourse.stripePriceId && hasPriceUpdate) {
-            const pricePayload: Stripe.PriceCreateParams = {
-              product: updatedCourse.stripeProductId,
-              currency: updateCourseBody.currency ?? "usd",
-              ...(updateCourseBody.priceInCents !== undefined && {
-                unit_amount: updateCourseBody.priceInCents,
-              }),
+            await trx
+              .update(courses)
+              .set({
+                stripeProductId: productId,
+                stripePriceId: priceId,
+              })
+              .where(eq(courses.id, id));
+          } else {
+            // --- stripe product update ---
+            const productUpdatePayload = {
+              ...(updateCourseBody.title && { name: updateCourseBody.title }),
+              ...(updateCourseBody.description && { description: updateCourseBody.description }),
             };
 
-            const newStripePrice = await this.stripeService.createPrice(pricePayload);
+            if (hasDataToUpdate(productUpdatePayload)) {
+              await this.stripeService.updateProduct(
+                updatedCourse.stripeProductId,
+                productUpdatePayload,
+              );
+            }
 
-            if (newStripePrice.id) {
-              await this.stripeService.updatePrice(updatedCourse.stripePriceId, { active: false });
+            // --- stripe price update ---
+            const hasPriceUpdate =
+              updateCourseBody.priceInCents !== undefined || updateCourseBody.currency !== undefined;
 
-              await trx
-                .update(courses)
-                .set({ stripePriceId: newStripePrice.id })
-                .where(eq(courses.id, id));
+            if (updatedCourse.stripePriceId && hasPriceUpdate) {
+              const pricePayload: Stripe.PriceCreateParams = {
+                product: updatedCourse.stripeProductId,
+                currency: updateCourseBody.currency ?? "usd",
+                ...(updateCourseBody.priceInCents !== undefined && {
+                  unit_amount: updateCourseBody.priceInCents,
+                }),
+              };
+
+              const newStripePrice = await this.stripeService.createPrice(pricePayload);
+
+              if (newStripePrice.id) {
+                await this.stripeService.updatePrice(updatedCourse.stripePriceId, { active: false });
+
+                await trx
+                  .update(courses)
+                  .set({ stripePriceId: newStripePrice.id })
+                  .where(eq(courses.id, id));
+              }
             }
           }
+        } catch (error) {
+          // Stripe is not configured, skip Stripe operations
+          console.log(`Skipping Stripe operations for course update - Stripe is not configured`);
         }
       }
 

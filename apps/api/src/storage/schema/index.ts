@@ -1,11 +1,15 @@
 import {
   bigint,
   boolean,
+  char,
+  check,
+  date,
   index,
   integer,
   jsonb,
   pgEnum,
   pgTable,
+  smallint,
   text,
   timestamp,
   unique,
@@ -14,6 +18,8 @@ import {
   varchar,
   vector,
 } from "drizzle-orm/pg-core";
+
+import { sql } from "drizzle-orm";
 
 import { USER_ROLES } from "src/user/schemas/userRoles";
 
@@ -121,6 +127,18 @@ export const resetTokens = pgTable("reset_tokens", {
 });
 
 export const coursesStatusEnum = pgEnum("status", ["draft", "published", "private"]);
+
+export const enemyKindEnum = pgEnum("enemy_kind", ["mob", "boss"]);
+export const runStatusEnum = pgEnum("run_status", ["in_progress", "won", "lost", "abandoned"]);
+export const encounterStateEnum = pgEnum("encounter_state", [
+  "pending",
+  "in_progress",
+  "defeated",
+  "player_defeated",
+]);
+export const questionDifficultyEnum = pgEnum("question_difficulty", ["easy", "medium", "hard"]);
+export const xpSourceEnum = pgEnum("xp_source", ["first_defeat", "quest", "admin", "other"]);
+export const goldSourceEnum = pgEnum("gold_source", ["drop", "quest", "purchase", "admin", "refund", "other"]);
 
 export const courses = pgTable("courses", {
   ...id,
@@ -614,5 +632,285 @@ export const userOnboarding = pgTable(
   },
   (table) => ({
     unq: unique().on(table.userId),
+  }),
+);
+
+/**
+ * ===== Game schema =====
+ */
+export const gameProfiles = pgTable(
+  "game_profiles",
+  {
+    ...id,
+    ...timestamps,
+    userId: uuid("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    xp: integer("xp").notNull().default(0),
+    gold: integer("gold").notNull().default(0),
+    level: integer("level").notNull().default(1),
+  },
+  (t) => ({
+    userUnique: uniqueIndex("game_profiles_user_unique").on(t.userId),
+    userIdx: index("game_profiles_user_idx").on(t.userId),
+  }),
+);
+
+export const enemyTemplates = pgTable(
+  "enemy_templates",
+  {
+    ...id,
+    ...timestamps,
+    name: text("name").notNull(),
+    kind: enemyKindEnum("kind").notNull(),
+    categoryId: uuid("category_id")
+      .references(() => courses.id, { onDelete: "restrict" })
+      .notNull(),
+    baseDamageOnFail: smallint("base_damage_on_fail").notNull().default(1),
+    baseXpReward: integer("base_xp_reward").notNull().default(10),
+    meta: jsonb("meta"),
+  },
+  (t) => ({
+    byCategoryIdx: index("enemy_templates_category_idx").on(t.categoryId),
+    byKindIdx: index("enemy_templates_kind_idx").on(t.kind),
+  }),
+);
+
+export const dailyDungeons = pgTable(
+  "daily_dungeons",
+  {
+    ...id,
+    ...timestamps,
+    userId: uuid("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    forDate: date("for_date").notNull(),
+    status: text("status").notNull().default("generated"),
+    maxHp: smallint("max_hp").notNull().default(5),
+    generationMeta: jsonb("generation_meta"),
+  },
+  (t) => ({
+    uniqueUserDay: uniqueIndex("daily_dungeons_user_day_unique").on(t.userId, t.forDate),
+    userIdx: index("daily_dungeons_user_idx").on(t.userId),
+  }),
+);
+
+export const dungeonEnemies = pgTable(
+  "dungeon_enemies",
+  {
+    ...id,
+    dungeonId: uuid("dungeon_id")
+      .references(() => dailyDungeons.id, { onDelete: "cascade" })
+      .notNull(),
+    position: smallint("position").notNull(),
+    kind: enemyKindEnum("kind").notNull(),
+    templateId: uuid("template_id").references(() => enemyTemplates.id, { onDelete: "restrict" }),
+    categoryId: uuid("category_id")
+      .references(() => courses.id, { onDelete: "restrict" })
+      .notNull(),
+    damageOnFail: smallint("damage_on_fail").notNull().default(1),
+    xpReward: integer("xp_reward").notNull().default(10),
+    meta: jsonb("meta"),
+  },
+  (t) => ({
+    byDungeonIdx: index("dungeon_enemies_dungeon_idx").on(t.dungeonId),
+    uniquePos: uniqueIndex("dungeon_enemies_unique_position").on(t.dungeonId, t.position),
+    posRange: check("dungeon_enemies_pos_range", sql`${t.position} >= 1 AND ${t.position} <= 4`),
+  }),
+);
+
+export const enemyQuestions = pgTable(
+  "enemy_questions",
+  {
+    ...id,
+    dungeonEnemyId: uuid("dungeon_enemy_id")
+      .references(() => dungeonEnemies.id, { onDelete: "cascade" })
+      .notNull(),
+    content: text("content").notNull(),
+    explanation: text("explanation"),
+    difficulty: questionDifficultyEnum("difficulty"),
+    origin: jsonb("origin"),
+    lmsRef: jsonb("lms_ref"),
+    createdAt: timestamp("created_at", {
+      mode: "string",
+      withTimezone: true,
+      precision: 3,
+    })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+  },
+  (t) => ({
+    byEnemyIdx: index("enemy_questions_enemy_idx").on(t.dungeonEnemyId),
+  }),
+);
+
+export const questionOptions = pgTable(
+  "question_options",
+  {
+    ...id,
+    questionId: uuid("question_id")
+      .references(() => enemyQuestions.id, { onDelete: "cascade" })
+      .notNull(),
+    label: char("label", { length: 1 }).notNull(),
+    content: text("content").notNull(),
+    isCorrect: boolean("is_correct").notNull().default(false),
+  },
+  (t) => ({
+    byQuestionIdx: index("question_options_question_idx").on(t.questionId),
+    uniqueLabelPerQuestion: uniqueIndex("question_options_unique_label").on(t.questionId, t.label),
+    labelCheck: check("question_options_label_check", sql`${t.label} IN ('A','B','C','D')`),
+  }),
+);
+
+export const dungeonRuns = pgTable(
+  "dungeon_runs",
+  {
+    ...id,
+    dungeonId: uuid("dungeon_id")
+      .references(() => dailyDungeons.id, { onDelete: "cascade" })
+      .notNull(),
+    attempt: smallint("attempt").notNull().default(1),
+    status: runStatusEnum("status").notNull().default("in_progress"),
+    startingHp: smallint("starting_hp").notNull(),
+    currentHp: smallint("current_hp").notNull(),
+    startedAt: timestamp("started_at", { withTimezone: true, precision: 3 })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    finishedAt: timestamp("finished_at", { withTimezone: true, precision: 3 }),
+    meta: jsonb("meta"),
+  },
+  (t) => ({
+    byDungeonIdx: index("dungeon_runs_dungeon_idx").on(t.dungeonId),
+    uniqueAttempt: uniqueIndex("dungeon_runs_unique_attempt").on(t.dungeonId, t.attempt),
+  }),
+);
+
+export const runEncounters = pgTable(
+  "run_encounters",
+  {
+    ...id,
+    runId: uuid("run_id")
+      .references(() => dungeonRuns.id, { onDelete: "cascade" })
+      .notNull(),
+    dungeonEnemyId: uuid("dungeon_enemy_id")
+      .references(() => dungeonEnemies.id, { onDelete: "restrict" })
+      .notNull(),
+    order: smallint("order").notNull(),
+    state: encounterStateEnum("state").notNull().default("pending"),
+    correctCount: smallint("correct_count").notNull().default(0),
+    wrongCount: smallint("wrong_count").notNull().default(0),
+    damageTaken: smallint("damage_taken").notNull().default(0),
+    startedAt: timestamp("started_at", { withTimezone: true, precision: 3 }),
+    finishedAt: timestamp("finished_at", { withTimezone: true, precision: 3 }),
+  },
+  (t) => ({
+    byRunIdx: index("run_encounters_run_idx").on(t.runId),
+    uniqueOrder: uniqueIndex("run_encounters_unique_order").on(t.runId, t.order),
+    uniqueEnemyPerRun: uniqueIndex("run_encounters_unique_enemy").on(t.runId, t.dungeonEnemyId),
+  }),
+);
+
+export const runAnswers = pgTable(
+  "run_answers",
+  {
+    ...id,
+    encounterId: uuid("encounter_id")
+      .references(() => runEncounters.id, { onDelete: "cascade" })
+      .notNull(),
+    questionId: uuid("question_id")
+      .references(() => enemyQuestions.id, { onDelete: "restrict" })
+      .notNull(),
+    chosenOptionId: uuid("chosen_option_id")
+      .references(() => questionOptions.id, { onDelete: "restrict" })
+      .notNull(),
+    isCorrect: boolean("is_correct").notNull(),
+    responseTimeMs: integer("response_time_ms"),
+    answeredAt: timestamp("answered_at", { withTimezone: true, precision: 3 })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    hpBefore: smallint("hp_before"),
+    hpAfter: smallint("hp_after"),
+  },
+  (t) => ({
+    uniqueQuestionOnce: uniqueIndex("run_answers_unique_q").on(t.encounterId, t.questionId),
+    byEncounterIdx: index("run_answers_encounter_idx").on(t.encounterId),
+  }),
+);
+
+export const xpTransactions = pgTable(
+  "xp_transactions",
+  {
+    ...id,
+    userId: uuid("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    source: xpSourceEnum("source").notNull(),
+    amount: integer("amount").notNull(),
+    enemyTemplateId: uuid("enemy_template_id").references(() => enemyTemplates.id),
+    dungeonRunId: uuid("dungeon_run_id").references(() => dungeonRuns.id),
+    meta: jsonb("meta"),
+    createdAt: timestamp("created_at", {
+      mode: "string",
+      withTimezone: true,
+      precision: 3,
+    })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+  },
+  (t) => ({
+    byUserIdx: index("xp_tx_user_idx").on(t.userId),
+    byEnemyIdx: index("xp_tx_enemy_idx").on(t.enemyTemplateId),
+    firstDefeatOnce: uniqueIndex("xp_tx_first_defeat_once")
+      .on(t.userId, t.source, t.enemyTemplateId)
+      .where(sql`${t.source} = 'first_defeat'`),
+  }),
+);
+
+export const goldTransactions = pgTable(
+  "gold_transactions",
+  {
+    ...id,
+    userId: uuid("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    source: goldSourceEnum("source").notNull(),
+    amount: integer("amount").notNull(),
+    dungeonRunId: uuid("dungeon_run_id").references(() => dungeonRuns.id),
+    meta: jsonb("meta"),
+    createdAt: timestamp("created_at", {
+      mode: "string",
+      withTimezone: true,
+      precision: 3,
+    })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+  },
+  (t) => ({
+    byUserIdx: index("gold_tx_user_idx").on(t.userId),
+  }),
+);
+
+export const userEnemyFirstDefeats = pgTable(
+  "user_enemy_first_defeats",
+  {
+    ...id,
+    userId: uuid("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    enemyTemplateId: uuid("enemy_template_id")
+      .references(() => enemyTemplates.id, { onDelete: "restrict" })
+      .notNull(),
+    firstDefeatedAt: timestamp("first_defeated_at", {
+      mode: "string",
+      withTimezone: true,
+      precision: 3,
+    })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    dungeonRunId: uuid("dungeon_run_id").references(() => dungeonRuns.id, { onDelete: "set null" }),
+  },
+  (t) => ({
+    uniqueOnce: uniqueIndex("user_enemy_first_defeats_unique").on(t.userId, t.enemyTemplateId),
+    byUserIdx: index("user_enemy_first_defeats_user_idx").on(t.userId),
   }),
 );

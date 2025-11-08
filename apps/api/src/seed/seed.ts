@@ -21,6 +21,7 @@ import {
   coursesSummaryStats,
   courseStudentsStats,
   credentials,
+  gameProfiles,
   lessons,
   questions,
   quizAttempts,
@@ -147,6 +148,20 @@ export async function insertUserSettings(database: DatabasePg, userId: UUIDType,
     .returning();
 
   return createdUserSettings;
+}
+
+async function createGameProfilesForUsers(userIds: UUIDType[]) {
+  if (!userIds.length) return [];
+
+  const profiles = userIds.map((userId) => ({
+    id: faker.string.uuid(),
+    userId,
+    xp: 0,
+    gold: 0,
+    level: 1,
+  }));
+
+  return db.insert(gameProfiles).values(profiles).returning();
 }
 
 async function createStudentCourses(courses: any[], studentIds: UUIDType[]) {
@@ -288,7 +303,7 @@ async function seed() {
     const createdStudents = await createUsers(students, "password");
     const [createdAdmin] = await createUsers(admin, "password");
     const createdContentCreators = await createUsers(contentCreators, "password");
-    await createUsers(
+    const additionalStudents = await createUsers(
       [
         {
           email: "student0@example.com",
@@ -299,6 +314,16 @@ async function seed() {
       ],
       "password",
     );
+
+    const allSeededUserIds = [
+      createdAdmin.id,
+      ...createdContentCreators.map((contentCreator) => contentCreator.id),
+      ...createdStudents.map((student) => student.id),
+      ...additionalStudents.map((student) => student.id),
+    ];
+
+    await createGameProfilesForUsers(allSeededUserIds);
+    console.log("Created game profiles for seeded users");
 
     const createdStudentIds = createdStudents.map((student) => student.id);
     const creatorCourseIds = [
