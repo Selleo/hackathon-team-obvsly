@@ -195,7 +195,7 @@ export const SkillTreePanel = ({ variant = "page" }: SkillTreePanelProps) => {
   };
 
   return (
-    <div className={cn("flex h-full flex-col gap-4", isOverlay && "text-white")}>
+    <div className={cn("flex h-full flex-col gap-4 p-8", isOverlay && "text-white")}>
       <header className="flex flex-col gap-2">
         <p className={cn("details-sm font-semibold uppercase tracking-wide", headingAccentClass)}>
           {t("skillTreePage.subtitle")}

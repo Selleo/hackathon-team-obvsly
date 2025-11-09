@@ -326,7 +326,7 @@ export const EquipmentPanel = ({ variant = "page" }: EquipmentPanelProps) => {
   };
 
   return (
-    <div className={cn("flex h-full flex-col gap-6", isOverlay ? "text-white" : "text-inherit")}>
+    <div className={cn("flex h-full flex-col gap-6 p-8", isOverlay ? "text-white" : "text-inherit")}>
       <header className="space-y-2">
         <p className={cn("details-sm font-semibold uppercase tracking-wide", headerAccent)}>
           {t("gamePage.tabs.inventory")}

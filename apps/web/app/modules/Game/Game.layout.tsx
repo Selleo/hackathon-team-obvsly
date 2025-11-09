@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import GameBackground from "~/assets/game/bg-dung.png";
+import ScrollTexture from "~/assets/game/scroll.png";
 import { Icon } from "~/components/Icon";
 import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
@@ -31,8 +32,14 @@ const GAME_CARD_STYLE: CSSProperties = {
   height: "min(90vh, calc(100vw - 32px))",
   maxWidth: "min(90vh, calc(100vw - 32px))",
 };
-const SIDEBAR_WIDTH = 280;
-const SIDEBAR_GAP = 16;
+const SIDEBAR_WIDTH = 320;
+const SIDEBAR_GAP = 8;
+const NAV_TEXTURE_STYLE: CSSProperties = {
+  backgroundImage: `url(${ScrollTexture})`,
+  backgroundSize: "cover",
+  backgroundRepeat: "no-repeat",
+  backgroundPosition: "center",
+};
 
 export default function GameLayout() {
   const { t } = useTranslation();
@@ -68,10 +75,11 @@ export default function GameLayout() {
 
   const renderNavMenu = (className?: string) => (
     <div
-      className={cn(
-        "flex flex-col gap-3 rounded-[32px] border border-white/15 bg-white/5 p-4 text-white shadow-2xl backdrop-blur",
-        className,
-      )}
+      className={cn("flex flex-col gap-4 text-white backdrop-blur-sm", className)}
+      style={{
+        ...NAV_TEXTURE_STYLE,
+        padding: "4rem 3rem",
+      }}
     >
       {navItems.map((item) => {
         const isActive = activePanel === item.id;
@@ -81,14 +89,14 @@ export default function GameLayout() {
             type="button"
             onClick={() => setActivePanel(item.id)}
             className={cn(
-              "rounded-2xl border px-4 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60",
+              "rounded-2xl px-5 py-4 text-left text-lg text-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
               isActive
-                ? "border-white bg-white/15 text-white"
-                : "border-white/10 text-white/60 hover:border-white/30 hover:text-white",
+                ? "border-2 border-[#4a3219] bg-[#201409]/90 shadow-[0_12px_30px_rgba(0,0,0,0.35)]"
+                : "bg-black/15 hover:bg-black/25",
             )}
+            style={isActive ? { boxShadow: "0 12px 35px rgba(0,0,0,0.45)" } : undefined}
           >
             <p className="font-semibold">{item.label}</p>
-            <p className="text-sm text-white/70">{item.description}</p>
           </button>
         );
       })}
@@ -148,13 +156,13 @@ export default function GameLayout() {
               {renderNavMenu()}
             </div>
             <div
-              className="relative flex h-full flex-col overflow-hidden rounded-[40px] border border-white/15 bg-cover bg-center bg-no-repeat shadow-2xl"
+              className="relative flex h-full flex-col overflow-hidden rounded-3xl border border-black bg-cover bg-center bg-no-repeat shadow-2xl"
               style={{ backgroundImage: `url(${GameBackground})`, width: "100%", height: "100%" }}
             >
               <div className="absolute inset-0 bg-black/35" aria-hidden />
-              <section className="relative z-10 flex h-full w-full flex-col overflow-hidden p-4 text-white sm:p-8">
-                <div className="flex-1 overflow-hidden rounded-[28px] border border-white/10 bg-black/35 p-4 sm:p-6">
-                  <div className="h-full overflow-y-auto pr-1">{renderActivePanel()}</div>
+              <section className="relative z-10 flex h-full w-full flex-col overflow-hidden text-white">
+                <div className="flex-1 overflow-hidden bg-black/35">
+                  <div className="h-full overflow-y-auto">{renderActivePanel()}</div>
                 </div>
               </section>
             </div>

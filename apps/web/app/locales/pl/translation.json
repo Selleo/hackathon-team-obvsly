@@ -1822,7 +1822,12 @@
       "regenerating": "Regenerowanie...",
       "continue": "Kontynuuj",
       "retry": "Spróbuj ponownie",
-      "resetting": "Resetowanie..."
+      "resetting": "Resetowanie...",
+      "play": "Graj"
+    },
+    "startScreen": {
+      "title": "Gotowy, by wejść do podziemi?",
+      "subtitle": "Naciśnij graj, aby wygenerować dzisiejszy bieg i stanąć do walki."
     },
     "tabs": {
       "game": "Walka",

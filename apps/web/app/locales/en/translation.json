@@ -1833,7 +1833,12 @@
       "regenerating": "Regenerating...",
       "continue": "Continue",
       "retry": "Try again",
-      "resetting": "Resetting..."
+      "resetting": "Resetting...",
+      "play": "Play"
+    },
+    "startScreen": {
+      "title": "Ready to enter the dungeon?",
+      "subtitle": "Press play to generate today's run and face a fresh enemy."
     },
     "tabs": {
       "game": "Combat",

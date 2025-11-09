@@ -2,7 +2,6 @@ import { DUNGEON_COMBAT, computeDungeonEnemyHp } from "@repo/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMachine } from "@xstate/react";
 import { isAxiosError } from "axios";
-import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { assign, setup } from "xstate";
@@ -20,17 +19,11 @@ import {
   useSubmitDungeonAnswer,
 } from "~/api/queries/useDungeonRun";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
-import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "~/components/ui/dialog";
 import { useToast } from "~/components/ui/use-toast";
+import { Battlefield } from "./components/Battlefield";
+import { VictoryDialog, QuestionDialog } from "./components/Dialogs";
+import { StartScreen } from "./components/StartScreen";
 import { cn } from "~/lib/utils";
 
 import type {
@@ -51,10 +44,12 @@ const formatErrorMessage = (payload?: DungeonErrorShape, fallback?: string) => {
   return fallback;
 };
 
-const QUESTION_MODAL_DELAY_MS = 1000;
+const QUESTION_MODAL_DELAY_MS = 2000;
 
 export default function GamePage() {
   const { t } = useTranslation();
+  const [hasStarted, setHasStarted] = useState(false);
+  const [defeatAcknowledged, setDefeatAcknowledged] = useState(false);
   const queryClient = useQueryClient();
   const dungeonQuery = useDungeon();
   const autoGenerateAttempted = useRef(false);
@@ -81,12 +76,34 @@ export default function GamePage() {
   const dungeon = dungeonQuery.data;
   const runQuery = useDungeonRun({ enabled: Boolean(dungeon) });
   const runState = runQuery.data;
+  const { toast: notify } = useToast();
+  const resetRunMutation = useResetDungeonRun({
+    onSuccess: (data) => {
+      queryClient.setQueryData(dungeonRunQueryKey, data);
+      setDefeatAcknowledged(false);
+      setHasStarted(true);
+    },
+    onError: (error) => {
+      notify({
+        variant: "destructive",
+        title: t("gamePage.error.title"),
+        description: formatErrorMessage(error.response?.data, t("gamePage.error.description")),
+      });
+    },
+  });
 
   const isLoadingState =
     dungeonQuery.isLoading ||
     generateMutation.isPending ||
     regenerateMutation.isPending ||
     (Boolean(dungeon) && runQuery.isLoading);
+  const isDefeated = runState?.status === "lost";
+
+  useEffect(() => {
+    if (!isDefeated) {
+      setDefeatAcknowledged(false);
+    }
+  }, [isDefeated]);
 
   const shouldAutoGenerate = useMemo(() => {
     if (!dungeonQuery.isError) return false;
@@ -121,21 +138,28 @@ export default function GamePage() {
     regenerateMutation.mutate();
   };
 
+  const isBusy = generateMutation.isPending || regenerateMutation.isPending;
+
+  const handleStartGame = () => {
+    if (hasStarted) return;
+    setHasStarted(true);
+    setDefeatAcknowledged(false);
+    if (!isBusy && (!dungeon || !runState)) {
+      handleManualGenerate();
+    }
+  };
+
   const errorContent = dungeonQuery.error;
   const showError = dungeonQuery.isError && !shouldAutoGenerate;
   const showRunError = !showError && runQuery.isError;
 
-  const renderMainCard = () => {
+  const renderScene = () => {
     if (isLoadingState) {
       return (
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("gamePage.loading.title")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground">{t("gamePage.loading.description")}</p>
-          </CardContent>
-        </Card>
+        <div className="flex h-full flex-col items-center justify-center bg-black/30 p-10 text-center text-white/70">
+          <h3 className="text-2xl font-semibold text-white">{t("gamePage.loading.title")}</h3>
+          <p className="mt-2 max-w-md text-sm">{t("gamePage.loading.description")}</p>
+        </div>
       );
     }
 
@@ -152,19 +176,6 @@ export default function GamePage() {
       );
     }
 
-    if (!dungeon) {
-      return (
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("gamePage.empty.title")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground">{t("gamePage.empty.description")}</p>
-          </CardContent>
-        </Card>
-      );
-    }
-
     if (showRunError) {
       return (
         <Alert variant="destructive">
@@ -178,16 +189,24 @@ export default function GamePage() {
       );
     }
 
+    if (!dungeon) {
+      return (
+        <div className="flex h-full flex-col items-center justify-center bg-black/20 p-8 text-center text-white/70">
+          <h3 className="text-2xl font-semibold text-white">{t("gamePage.empty.title")}</h3>
+          <p className="mt-2 max-w-md">{t("gamePage.empty.description")}</p>
+          <Button className="mt-4" onClick={handleManualGenerate}>
+            {t("gamePage.actions.generate")}
+          </Button>
+        </div>
+      );
+    }
+
     if (!runState) {
       return (
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("gamePage.loading.title")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground">{t("gamePage.loading.description")}</p>
-          </CardContent>
-        </Card>
+        <div className="flex h-full flex-col items-center justify-center bg-black/30 p-10 text-center text-white/70">
+          <h3 className="text-2xl font-semibold text-white">{t("gamePage.loading.title")}</h3>
+          <p className="mt-2 max-w-md">{t("gamePage.loading.description")}</p>
+        </div>
       );
     }
 
@@ -197,26 +216,46 @@ export default function GamePage() {
         run={runState}
         onRegenerate={handleRegenerate}
         onManualGenerate={handleManualGenerate}
+        onDefeatReady={handleDefeatReady}
       />
     );
   };
 
+  const handleDefeatReady = useCallback(() => {
+    setDefeatAcknowledged((prev) => {
+      if (prev) return prev;
+      setHasStarted(false);
+      return true;
+    });
+  }, []);
+
+  const renderStartScreen = () => (
+    <StartScreen
+      isBusy={isBusy}
+      isDefeated={defeatAcknowledged}
+      onPlay={handleStartGame}
+      onRetry={() => resetRunMutation.mutate()}
+      onRegenerate={handleRegenerate}
+      onGenerate={handleManualGenerate}
+      isRegenerating={regenerateMutation.isPending}
+      isGenerating={generateMutation.isPending}
+      isRetrying={resetRunMutation.isPending}
+    />
+  );
+
+  if (!hasStarted) {
+    return renderStartScreen();
+  }
+
   return (
     <div className="flex h-full flex-col gap-6 text-white">
-      <header className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+      <header className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between p-4">
         <div className="space-y-2">
-          <p className="details-sm font-semibold uppercase tracking-wide text-primary-200">
-            {t("gamePage.subtitle")}
-          </p>
           <h1 className="h4 text-white">{t("gamePage.title")}</h1>
           <p className="body-lg-md text-white/80">{t("gamePage.description")}</p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <Button
-            variant="secondary"
-            onClick={handleManualGenerate}
-            disabled={generateMutation.isPending || regenerateMutation.isPending}
-          >
+          <Button variant="secondary" onClick={handleManualGenerate} disabled={isBusy}>
             {generateMutation.isPending
               ? t("gamePage.actions.generating")
               : t("gamePage.actions.generate")}
@@ -232,7 +271,7 @@ export default function GamePage() {
           </Button>
         </div>
       </header>
-      <div className="flex-1 overflow-y-auto pr-1">{renderMainCard()}</div>
+      <div className="flex-1">{renderScene()}</div>
     </div>
   );
 }
@@ -375,11 +414,13 @@ const CombatStage = ({
   run,
   onRegenerate,
   onManualGenerate,
+  onDefeatReady,
 }: {
   dungeon: DungeonData;
   run: DungeonRunState;
   onRegenerate: () => void;
   onManualGenerate: () => void;
+  onDefeatReady?: () => void;
 }) => {
   const { t } = useTranslation();
   const { toast } = useToast();
@@ -390,6 +431,7 @@ const CombatStage = ({
   const [lastQuestionSnapshot, setLastQuestionSnapshot] = useState<DungeonQuestion | null>(null);
   const [questionModalDelayActive, setQuestionModalDelayActive] = useState(false);
   const questionDelayTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const defeatReadyRef = useRef(false);
 
   const combatMachine = useMemo(() => createCombatMachine(), []);
   const [state, send] = useMachine(combatMachine);
@@ -495,32 +537,30 @@ const CombatStage = ({
     },
   });
 
-  const resetRunMutation = useResetDungeonRun({
-    onSuccess: (data) => {
-      queryClient.setQueryData(dungeonRunQueryKey, data);
-      send({ type: "SET_DATA", dungeon, run: data });
-      setPendingWrongAnswer(null);
-      setSelectedAnswer(null);
-    },
-    onError: (error) => {
-      toast({
-        variant: "destructive",
-        title: t("gamePage.error.title"),
-        description: formatErrorMessage(error.response?.data, t("gamePage.error.description")),
-      });
-    },
-  });
-
   const isQuestionModalOpen =
     (Boolean(modalQuestion) && state.matches("question")) ||
     (Boolean(pendingWrongAnswer) && !questionModalDelayActive);
   const shouldShowQuestionDialog =
     Boolean(isQuestionModalOpen && modalQuestion) && !questionDialogDismissed && !questionModalDelayActive;
   const isVictoryModalOpen = state.matches("victory");
-  const isDefeatModalOpen = state.matches("defeat") || (!isRunInProgress && run.status === "lost");
   const isFinalBattle = state.matches("completed") || run.status === "won";
   const showQuestionResumeButton =
     Boolean(modalQuestion) && isQuestionModalOpen && questionDialogDismissed && !questionModalDelayActive;
+  const defeatReady =
+    run.status === "lost" &&
+    !isRunInProgress &&
+    !shouldShowQuestionDialog &&
+    !pendingWrongAnswer &&
+    !questionModalDelayActive;
+
+  useEffect(() => {
+    if (defeatReady && !defeatReadyRef.current) {
+      defeatReadyRef.current = true;
+      onDefeatReady?.();
+    } else if (!defeatReady) {
+      defeatReadyRef.current = false;
+    }
+  }, [defeatReady, onDefeatReady]);
 
   const handleAnswer = (answer: DungeonQuestion["answers"][number]) => {
     if (
@@ -578,27 +618,23 @@ const CombatStage = ({
   };
 
   return (
-    <div className="space-y-8">
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("gamePage.dailyDungeon")}</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <Battlefield
-            enemy={currentEnemy}
-            playerHp={playerHp}
-            playerMaxHp={playerMaxHp}
-            enemyHp={enemyHp}
-            enemyMaxHp={enemyMaxHp}
-            enemyBeingHit={state.matches("counterAttack")}
-            playerBeingHit={state.matches("enemyAttack")}
-          />
-        </CardContent>
-      </Card>
+    <div className="relative flex h-full flex-col">
+      <div className="flex-1">
+        <Battlefield
+          enemy={currentEnemy}
+          playerHp={playerHp}
+          playerMaxHp={playerMaxHp}
+          enemyHp={enemyHp}
+          enemyMaxHp={enemyMaxHp}
+          enemyBeingHit={state.matches("counterAttack")}
+          playerBeingHit={state.matches("enemyAttack")}
+          enemyLabel={currentEnemy ? getEnemyLabel(currentEnemy, t) : ""}
+        />
+      </div>
 
       {showQuestionResumeButton && (
-        <div className="flex justify-center">
-          <Button onClick={() => setQuestionDialogDismissed(false)}>
+        <div className="pointer-events-none absolute inset-x-0 bottom-32 z-30 flex justify-center">
+          <Button className="pointer-events-auto" onClick={() => setQuestionDialogDismissed(false)}>
             {t("gamePage.actions.continue")}
           </Button>
         </div>
@@ -624,346 +660,9 @@ const CombatStage = ({
         onContinue={continueAfterVictory}
         onFinish={() => (isFinalBattle ? onRegenerate() : undefined)}
       />
-
-      <DefeatDialog
-        open={isDefeatModalOpen}
-        onRegenerate={onRegenerate}
-        onGenerate={onManualGenerate}
-        onReset={resetRunMutation.mutate}
-        isResetting={resetRunMutation.isPending}
-      />
     </div>
   );
 };
-
-const Battlefield = ({
-  enemy,
-  playerHp,
-  playerMaxHp,
-  enemyHp,
-  enemyMaxHp,
-  enemyBeingHit,
-  playerBeingHit,
-}: {
-  enemy?: DungeonEnemy;
-  playerHp: number;
-  playerMaxHp: number;
-  enemyHp: number;
-  enemyMaxHp: number;
-  enemyBeingHit: boolean;
-  playerBeingHit: boolean;
-}) => {
-  const { t } = useTranslation();
-
-  return (
-    <motion.div
-      className="rounded-2xl border bg-neutral-900/95 p-8 text-white shadow-sm"
-      animate={enemyBeingHit ? { x: [8, -8, 4, -4, 0] } : playerBeingHit ? { x: [-8, 8, -4, 4, 0] } : { x: 0 }}
-      transition={{ duration: 1 }}
-    >
-      <div className="flex flex-col items-center gap-6 text-center">
-        <motion.div
-          className="flex h-32 w-32 items-center justify-center rounded-2xl bg-neutral-800"
-          animate={
-            playerBeingHit
-              ? {
-                  scale: [1, 1.25, 1.35, 0.95, 1],
-                  rotate: [0, 2, -2, 1, 0],
-                  y: [0, -10, 4, -2, 0],
-                  filter: ["brightness(1)", "brightness(1.3)", "brightness(1.1)", "brightness(1)"],
-                }
-              : enemyBeingHit
-                ? { scale: [1, 0.92, 1.02, 1], y: [0, 8, -4, 0] }
-                : { scale: 1, y: 0, rotate: 0 }
-          }
-          transition={
-            playerBeingHit
-              ? { duration: 0.9, times: [0, 0.35, 0.6, 0.8, 1], ease: "easeOut" }
-              : enemyBeingHit
-                ? { duration: 0.5, times: [0, 0.45, 0.75, 1], ease: "easeOut" }
-                : { duration: 0.3, ease: "easeOut" }
-          }
-        >
-          <EnemyAvatar variant={enemy?.kind} />
-        </motion.div>
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-neutral-400">
-            {enemy?.kind === "boss" ? t("gamePage.labels.boss") : t("gamePage.labels.mob")}
-          </p>
-          <h3 className="text-3xl font-bold text-white">{enemy?.courseTitle ?? enemy?.courseId}</h3>
-          <p className="mt-2 text-sm text-neutral-300">
-            {t("gamePage.labels.xp", { xp: enemy?.xpReward ?? 0 })} ·{" "}
-            {t("gamePage.labels.damage", { damage: enemy?.damageOnFail ?? 1 })}
-          </p>
-        </div>
-        <div className="w-full">
-          <HealthBar variant="dark" label={t("gamePage.labels.enemyHp")} current={enemyHp} max={enemyMaxHp} />
-        </div>
-        <DamageIndicator
-          visible={enemyBeingHit}
-          amount={DUNGEON_COMBAT.questionDamage}
-          variant="enemy"
-        />
-      </div>
-      <div className="mt-8 w-full rounded-xl bg-white/5 p-5">
-        <HealthBar
-          variant="danger"
-          label={t("gamePage.labels.playerHp")}
-          current={playerHp}
-          max={playerMaxHp}
-        />
-        <div className="mt-2 flex justify-center">
-          <DamageIndicator
-            visible={playerBeingHit}
-            amount={Math.max(1, enemy?.damageOnFail ?? 1)}
-            variant="player"
-          />
-        </div>
-      </div>
-    </motion.div>
-  );
-};
-
-const QuestionDialog = ({
-  open,
-  question,
-  pendingWrongAnswer,
-  selectedAnswer,
-  isSubmitting,
-  onAnswer,
-  onContinue,
-  onOpenChange,
-}: {
-  open: boolean;
-  question?: DungeonQuestion;
-  pendingWrongAnswer: { explanation?: string } | null;
-  selectedAnswer: string | null;
-  isSubmitting: boolean;
-  onAnswer: (answer: DungeonQuestion["answers"][number]) => void;
-  onContinue: () => void;
-  onOpenChange: (open: boolean) => void;
-}) => {
-  const { t } = useTranslation();
-  if (!question) return null;
-  const showExplanation = Boolean(pendingWrongAnswer);
-  const disableAnswers = isSubmitting || Boolean(selectedAnswer) || showExplanation;
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t("gamePage.modals.question.title")}</DialogTitle>
-          <DialogDescription>{question.question}</DialogDescription>
-        </DialogHeader>
-        <div className="mt-4 space-y-3">
-          {question.answers.map((answer) => {
-            const isSelected = selectedAnswer === answer.label;
-            return (
-              <button
-                key={answer.label}
-                className={cn(
-                  "w-full rounded-lg border px-4 py-3 text-left transition",
-                  isSelected &&
-                    (answer.isCorrect ? "border-emerald-500 bg-emerald-50" : "border-red-400 bg-red-50"),
-                  !selectedAnswer && !showExplanation && "hover:border-primary-400",
-                  disableAnswers && "disabled:cursor-not-allowed opacity-70",
-                )}
-                disabled={disableAnswers}
-                onClick={() => onAnswer(answer)}
-              >
-                <span className="mr-2 font-semibold">{answer.label}.</span>
-                {answer.content}
-              </button>
-            );
-          })}
-        </div>
-        {showExplanation && (
-          <div className="mt-4 rounded-lg border border-dashed border-orange-300 bg-orange-50 p-4 text-sm text-orange-900">
-            <p className="font-semibold">{t("gamePage.modals.question.explanation")}</p>
-            <p className="mt-2">
-              {pendingWrongAnswer?.explanation || t("gamePage.modals.question.noExplanation")}
-            </p>
-            <Button className="mt-4" onClick={onContinue}>
-              {t("gamePage.actions.continue")}
-            </Button>
-          </div>
-        )}
-      </DialogContent>
-    </Dialog>
-  );
-};
-
-const VictoryDialog = ({
-  open,
-  xp,
-  xpBonus,
-  isFinal,
-  enemyLabel,
-  onContinue,
-  onFinish,
-}: {
-  open: boolean;
-  xp: number;
-  xpBonus?: boolean;
-  isFinal: boolean;
-  enemyLabel: string;
-  onContinue: () => void;
-  onFinish?: () => void;
-}) => {
-  const { t } = useTranslation();
-  return (
-    <Dialog open={open} onOpenChange={() => {}}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>
-            {isFinal ? t("gamePage.modals.victory.finalTitle") : t("gamePage.modals.victory.title")}
-          </DialogTitle>
-          <DialogDescription>{enemyLabel}</DialogDescription>
-        </DialogHeader>
-        <div className="space-y-4">
-          <p className="text-sm text-muted-foreground">
-            {t("gamePage.modals.victory.description", { xp })}
-          </p>
-          <div className="flex items-center gap-2 text-lg font-semibold text-primary-700">
-            <Badge variant="secondary">{t("gamePage.labels.xp", { xp })}</Badge>
-            {xpBonus ? (
-              <Badge variant="outline">{t("gamePage.modals.victory.firstDefeatBonus")}</Badge>
-            ) : null}
-          </div>
-          {isFinal ? (
-            <Button onClick={() => onFinish?.()}>{t("gamePage.actions.regenerate")}</Button>
-          ) : (
-            <Button onClick={onContinue}>{t("gamePage.actions.continue")}</Button>
-          )}
-        </div>
-      </DialogContent>
-    </Dialog>
-  );
-};
-
-const DefeatDialog = ({
-  open,
-  onRegenerate,
-  onGenerate,
-  onReset,
-  isResetting,
-}: {
-  open: boolean;
-  onRegenerate: () => void;
-  onGenerate: () => void;
-  onReset: () => void;
-  isResetting: boolean;
-}) => {
-  const { t } = useTranslation();
-  return (
-    <Dialog open={open} onOpenChange={() => {}}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t("gamePage.modals.defeat.title")}</DialogTitle>
-          <DialogDescription>{t("gamePage.modals.defeat.description")}</DialogDescription>
-        </DialogHeader>
-        <div className="flex flex-col gap-2">
-          <Button onClick={onReset} disabled={isResetting}>
-            {isResetting ? t("gamePage.actions.resetting") : t("gamePage.actions.retry")}
-          </Button>
-          <Button onClick={onRegenerate}>{t("gamePage.actions.regenerate")}</Button>
-          <Button variant="secondary" onClick={onGenerate}>
-            {t("gamePage.actions.generate")}
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
-  );
-};
-
-const HealthBar = ({
-  label,
-  current,
-  max,
-  variant = "default",
-}: {
-  label: string;
-  current: number;
-  max: number;
-  variant?: "default" | "dark" | "danger";
-}) => {
-  const percent = max <= 0 ? 0 : Math.max(0, Math.min(100, Math.round((current / max) * 100)));
-  const variantClasses = {
-    default: {
-      label: "text-muted-foreground",
-      track: "bg-neutral-200",
-      fill: "bg-primary-600",
-      value: "text-muted-foreground",
-      height: "h-3",
-    },
-    dark: {
-      label: "text-neutral-200",
-      track: "bg-neutral-800",
-      fill: "bg-emerald-400",
-      value: "text-neutral-300",
-      height: "h-3",
-    },
-    danger: {
-      label: "text-red-200",
-      track: "bg-red-900/40",
-      fill: "bg-red-500",
-      value: "text-red-100",
-      height: "h-4",
-    },
-  } as const;
-  const classes = variantClasses[variant];
-  return (
-    <div>
-      <p className={cn("text-sm", classes.label)}>{label}</p>
-      <div className={cn("mt-1 rounded-full", classes.track, classes.height)}>
-        <div
-          className={cn("rounded-full transition-[width] duration-500", classes.fill, classes.height)}
-          style={{ width: `${percent}%` }}
-        />
-      </div>
-      <p className={cn("mt-1 text-xs", classes.value)}>
-        {current}/{max}
-      </p>
-    </div>
-  );
-};
-
-const DamageIndicator = ({
-  visible,
-  amount,
-  variant,
-}: {
-  visible: boolean;
-  amount: number;
-  variant: "player" | "enemy";
-}) => (
-  <AnimatePresence>
-    {visible && (
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -10 }}
-        transition={{ duration: 0.3 }}
-        className={cn(
-          "mt-4 inline-flex rounded-full px-3 py-1 text-sm font-semibold",
-          variant === "player" ? "bg-red-100 text-red-700" : "bg-emerald-100 text-emerald-700",
-        )}
-      >
-        -{amount} HP
-      </motion.div>
-    )}
-  </AnimatePresence>
-);
-
-const EnemyAvatar = ({ variant }: { variant?: DungeonEnemy["kind"] }) => (
-  <svg width="80" height="80" viewBox="0 0 80 80" className="text-white">
-    <circle cx="40" cy="45" r="25" fill={variant === "boss" ? "#f97316" : "#6366f1"} />
-    <circle cx="30" cy="40" r="4" fill="white" />
-    <circle cx="50" cy="40" r="4" fill="white" />
-    <path d="M28 25 L35 15" stroke="#94a3b8" strokeWidth="4" />
-    <path d="M52 25 L45 15" stroke="#94a3b8" strokeWidth="4" />
-  </svg>
-);
 
 const getEnemyLabel = (enemy: DungeonEnemy | undefined, t: ReturnType<typeof useTranslation>["t"]) =>
   enemy
