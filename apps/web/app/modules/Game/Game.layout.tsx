@@ -11,11 +11,12 @@ import { setPageTitle } from "~/utils/setPageTitle";
 
 import { EquipmentPanel } from "./Equipment.page";
 import GamePage from "./Game.page";
+import { ShopPanel } from "./Shop.page";
 import { SkillTreePanel } from "./SkillsTree.page";
 
 import type { MetaFunction } from "@remix-run/react";
 
-type GamePanel = "combat" | "skills" | "equipment";
+type GamePanel = "combat" | "skills" | "equipment" | "shop";
 
 type NavItem = {
   id: GamePanel;
@@ -56,6 +57,11 @@ export default function GameLayout() {
         label: t("gamePage.tabs.inventory"),
         description: t("gamePage.tabsDescription.inventory"),
       },
+      {
+        id: "shop",
+        label: t("gamePage.tabs.shop"),
+        description: t("gamePage.tabsDescription.shop"),
+      },
     ],
     [t],
   );
@@ -95,6 +101,8 @@ export default function GameLayout() {
         return <SkillTreePanel variant="overlay" />;
       case "equipment":
         return <EquipmentPanel variant="overlay" />;
+      case "shop":
+        return <ShopPanel variant="overlay" />;
       case "combat":
       default:
         return <GamePage />;

@@ -39,3 +39,4 @@ export {
   useEquipItem,
   useUnequipItem,
 } from "./useEquipment";
+export { shopQueryKey, useShop, useBuyItem, useSellItem, useBuybackItem } from "./useShop";

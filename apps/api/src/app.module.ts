@@ -43,6 +43,7 @@ import { QuestionsModule } from "./questions/question.module";
 import { S3Module } from "./s3/s3.module";
 import { ScormModule } from "./scorm/scorm.module";
 import { SentryInterceptor } from "./sentry/sentry.interceptor";
+import { ShopModule } from "./shop/shop.module";
 import { SettingsModule } from "./settings/settings.module";
 import { StatisticsModule } from "./statistics/statistics.module";
 import * as schema from "./storage/schema";
@@ -120,6 +121,7 @@ import { UserModule } from "./user/user.module";
     AiModule,
     DungeonModule,
     EquipmentModule,
+    ShopModule,
     PassiveSkillsModule,
     SettingsModule,
     CertificatesModule,

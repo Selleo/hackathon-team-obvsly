@@ -7,6 +7,6 @@ import { EquipmentService } from "./equipment.service";
 @Module({
   controllers: [EquipmentController],
   providers: [EquipmentService, EquipmentRepository],
-  exports: [EquipmentService],
+  exports: [EquipmentService, EquipmentRepository],
 })
 export class EquipmentModule {}

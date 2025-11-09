@@ -132,6 +132,7 @@
     "courses": "Kursy",
     "play": "Graj",
     "skillTree": "Drzewko umiejętności",
+    "shop": "Sklep",
     "findInApplication": "Znajdź w aplikacji",
     "categories": "Kategorie",
     "users": "Użytkownicy",
@@ -1826,12 +1827,14 @@
     "tabs": {
       "game": "Walka",
       "skillTree": "Drzewko umiejętności",
-      "inventory": "Ekwipunek"
+      "inventory": "Ekwipunek",
+      "shop": "Sklep"
     },
     "tabsDescription": {
       "game": "Rozpocznij dzisiejszy dungeon",
       "skillTree": "Wydaj pasywne punkty",
-      "inventory": "Zarządzaj swoim ekwipunkiem"
+      "inventory": "Zarządzaj swoim ekwipunkiem",
+      "shop": "Kupuj i sprzedawaj przedmioty"
     },
     "inventory": {
       "title": "Ekwipunek",
@@ -1869,6 +1872,25 @@
         "equipped": "Założony",
         "sold": "Sprzedany"
       }
+    },
+    "shop": {
+      "title": "Sklep z wyposażeniem",
+      "description": "Kup najlepsze elementy pancerza i sprzedawaj łupy prosto z plecaka.",
+      "gold": "Złoto: {{amount}}",
+      "offers": "Oferty w sklepie",
+      "backpack": "Twój plecak",
+      "buybacks": "Odkup dostępne",
+      "price": "{{value}} złota",
+      "sellPrice": "Sprzedaj za {{value}} złota",
+      "actions": {
+        "buy": "Kup",
+        "buying": "Kupowanie...",
+        "sell": "Sprzedaj",
+        "selling": "Sprzedawanie..."
+      },
+      "emptyBackpack": "Brak przedmiotów do sprzedaży.",
+      "notEnoughGold": "Za mało złota",
+      "noOffers": "Brak dostępnych ofert."
     },
     "loading": {
       "title": "Przygotowujemy dungeon",

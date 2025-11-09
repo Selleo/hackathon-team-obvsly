@@ -460,6 +460,7 @@ async function seedPassiveSkillTree() {
   console.log("Seeded passive skill tree");
 }
 
+
 async function seed() {
   await seedTruncateAllTables(db);
 

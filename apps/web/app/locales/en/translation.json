@@ -137,6 +137,7 @@
     "announcements": "Announcements",
     "play": "Play",
     "skillTree": "Skill Tree",
+    "shop": "Shop",
     "promotionCodes": "Promotion Codes",
     "manage": "Manage",
     "ariaLabels": {
@@ -1837,12 +1838,14 @@
     "tabs": {
       "game": "Combat",
       "skillTree": "Skill Tree",
-      "inventory": "Inventory"
+      "inventory": "Inventory",
+      "shop": "Shop"
     },
     "tabsDescription": {
       "game": "Enter today's dungeon run",
       "skillTree": "Spend passive skill points",
-      "inventory": "Manage your gear"
+      "inventory": "Manage your gear",
+      "shop": "Buy and sell equipment"
     },
     "inventory": {
       "title": "Equipment",
@@ -1880,6 +1883,25 @@
         "equipped": "Equipped",
         "sold": "Sold"
       }
+    },
+    "shop": {
+      "title": "Equipment Shop",
+      "description": "Purchase curated gear and sell the loot you don't need.",
+      "gold": "Gold: {{amount}}",
+      "offers": "Shop offers",
+      "backpack": "Your backpack",
+      "buybacks": "Buy back",
+      "price": "{{value}} gold",
+      "sellPrice": "Sell for {{value}} gold",
+      "actions": {
+        "buy": "Buy",
+        "buying": "Buying...",
+        "sell": "Sell",
+        "selling": "Selling..."
+      },
+      "emptyBackpack": "No items available to sell.",
+      "notEnoughGold": "Not enough gold",
+      "noOffers": "No offers available right now."
     },
     "loading": {
       "title": "Preparing your dungeon",

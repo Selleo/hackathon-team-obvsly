@@ -372,6 +372,13 @@
       "when": 1762689892537,
       "tag": "0052_add_user_items",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1762694000000,
+      "tag": "0055_update_shop_schema",
+      "breakpoints": true
     }
   ]
 }

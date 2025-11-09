@@ -676,6 +676,8 @@ export const userItems = pgTable(
     source: itemSourceEnum("source").notNull().default("drop"),
     dungeonRunId: uuid("dungeon_run_id").references(() => dungeonRuns.id, { onDelete: "set null" }),
     enemyId: uuid("enemy_id").references(() => dungeonEnemies.id, { onDelete: "set null" }),
+    purchasePrice: integer("purchase_price"),
+    sellPrice: integer("sell_price").notNull().default(0),
     acquiredAt: timestamp("acquired_at", {
       mode: "string",
       withTimezone: true,
@@ -692,6 +694,54 @@ export const userItems = pgTable(
       .on(t.userId, t.slot)
       .where(sql`${t.location} = 'equipped'`),
     resistanceRange: check("user_items_resistance_range", sql`${t.resistancePercent} >= 0 AND ${t.resistancePercent} <= 100`),
+  }),
+);
+
+export const userShopOffers = pgTable(
+  "user_shop_offers",
+  {
+    ...id,
+    ...timestamps,
+    userId: uuid("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    slot: itemSlotEnum("slot").notNull(),
+    courseId: uuid("course_id")
+      .references(() => courses.id, { onDelete: "restrict" })
+      .notNull(),
+    resistancePercent: smallint("resistance_percent").notNull(),
+    price: integer("price").notNull(),
+    forDate: date("for_date").notNull(),
+    isPurchased: boolean("is_purchased").notNull().default(false),
+  },
+  (t) => ({
+    userDateUnique: uniqueIndex("user_shop_offers_unique").on(t.userId, t.slot, t.forDate),
+    byUserDateIdx: index("user_shop_offers_user_date_idx").on(t.userId, t.forDate),
+  }),
+);
+
+export const userShopBuybacks = pgTable(
+  "user_shop_buybacks",
+  {
+    ...id,
+    ...timestamps,
+    userId: uuid("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    slot: itemSlotEnum("slot").notNull(),
+    courseId: uuid("course_id")
+      .references(() => courses.id, { onDelete: "restrict" })
+      .notNull(),
+    resistancePercent: smallint("resistance_percent").notNull(),
+    price: integer("price").notNull(),
+    expiresAt: timestamp("expires_at", {
+      withTimezone: true,
+      precision: 3,
+    }).notNull(),
+  },
+  (t) => ({
+    byUserIdx: index("user_shop_buybacks_user_idx").on(t.userId),
+    byExpiryIdx: index("user_shop_buybacks_expiry_idx").on(t.expiresAt),
   }),
 );
 

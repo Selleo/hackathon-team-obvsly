@@ -4755,6 +4755,104 @@
         }
       }
     },
+    "/api/shop": {
+      "get": {
+        "operationId": "ShopController_getState",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetStateResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/shop/buy": {
+      "post": {
+        "operationId": "ShopController_buy",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuyBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/shop/sell": {
+      "post": {
+        "operationId": "ShopController_sell",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SellBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SellResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/shop/buyback": {
+      "post": {
+        "operationId": "ShopController_buyback",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuybackBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuybackResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/passive-skills/tree": {
       "get": {
         "operationId": "PassiveSkillsController_getTree",
@@ -17341,6 +17439,12 @@
                       "format": "uuid",
                       "type": "string"
                     },
+                    "purchasePrice": {
+                      "type": "number"
+                    },
+                    "sellPrice": {
+                      "type": "number"
+                    },
                     "acquiredAt": {
                       "type": "string"
                     },
@@ -17457,6 +17561,12 @@
                           "enemyId": {
                             "format": "uuid",
                             "type": "string"
+                          },
+                          "purchasePrice": {
+                            "type": "number"
+                          },
+                          "sellPrice": {
+                            "type": "number"
                           },
                           "acquiredAt": {
                             "type": "string"
@@ -17576,6 +17686,12 @@
                             "format": "uuid",
                             "type": "string"
                           },
+                          "purchasePrice": {
+                            "type": "number"
+                          },
+                          "sellPrice": {
+                            "type": "number"
+                          },
                           "acquiredAt": {
                             "type": "string"
                           },
@@ -17693,6 +17809,12 @@
                           "enemyId": {
                             "format": "uuid",
                             "type": "string"
+                          },
+                          "purchasePrice": {
+                            "type": "number"
+                          },
+                          "sellPrice": {
+                            "type": "number"
                           },
                           "acquiredAt": {
                             "type": "string"
@@ -17812,6 +17934,12 @@
                             "format": "uuid",
                             "type": "string"
                           },
+                          "purchasePrice": {
+                            "type": "number"
+                          },
+                          "sellPrice": {
+                            "type": "number"
+                          },
                           "acquiredAt": {
                             "type": "string"
                           },
@@ -17929,6 +18057,12 @@
                           "enemyId": {
                             "format": "uuid",
                             "type": "string"
+                          },
+                          "purchasePrice": {
+                            "type": "number"
+                          },
+                          "sellPrice": {
+                            "type": "number"
                           },
                           "acquiredAt": {
                             "type": "string"
@@ -18094,6 +18228,12 @@
                       "format": "uuid",
                       "type": "string"
                     },
+                    "purchasePrice": {
+                      "type": "number"
+                    },
+                    "sellPrice": {
+                      "type": "number"
+                    },
                     "acquiredAt": {
                       "type": "string"
                     },
@@ -18210,6 +18350,12 @@
                           "enemyId": {
                             "format": "uuid",
                             "type": "string"
+                          },
+                          "purchasePrice": {
+                            "type": "number"
+                          },
+                          "sellPrice": {
+                            "type": "number"
                           },
                           "acquiredAt": {
                             "type": "string"
@@ -18329,6 +18475,12 @@
                             "format": "uuid",
                             "type": "string"
                           },
+                          "purchasePrice": {
+                            "type": "number"
+                          },
+                          "sellPrice": {
+                            "type": "number"
+                          },
                           "acquiredAt": {
                             "type": "string"
                           },
@@ -18446,6 +18598,12 @@
                           "enemyId": {
                             "format": "uuid",
                             "type": "string"
+                          },
+                          "purchasePrice": {
+                            "type": "number"
+                          },
+                          "sellPrice": {
+                            "type": "number"
                           },
                           "acquiredAt": {
                             "type": "string"
@@ -18565,6 +18723,12 @@
                             "format": "uuid",
                             "type": "string"
                           },
+                          "purchasePrice": {
+                            "type": "number"
+                          },
+                          "sellPrice": {
+                            "type": "number"
+                          },
                           "acquiredAt": {
                             "type": "string"
                           },
@@ -18682,6 +18846,12 @@
                           "enemyId": {
                             "format": "uuid",
                             "type": "string"
+                          },
+                          "purchasePrice": {
+                            "type": "number"
+                          },
+                          "sellPrice": {
+                            "type": "number"
                           },
                           "acquiredAt": {
                             "type": "string"
@@ -18847,6 +19017,12 @@
                       "format": "uuid",
                       "type": "string"
                     },
+                    "purchasePrice": {
+                      "type": "number"
+                    },
+                    "sellPrice": {
+                      "type": "number"
+                    },
                     "acquiredAt": {
                       "type": "string"
                     },
@@ -18963,6 +19139,12 @@
                           "enemyId": {
                             "format": "uuid",
                             "type": "string"
+                          },
+                          "purchasePrice": {
+                            "type": "number"
+                          },
+                          "sellPrice": {
+                            "type": "number"
                           },
                           "acquiredAt": {
                             "type": "string"
@@ -19082,6 +19264,12 @@
                             "format": "uuid",
                             "type": "string"
                           },
+                          "purchasePrice": {
+                            "type": "number"
+                          },
+                          "sellPrice": {
+                            "type": "number"
+                          },
                           "acquiredAt": {
                             "type": "string"
                           },
@@ -19199,6 +19387,12 @@
                           "enemyId": {
                             "format": "uuid",
                             "type": "string"
+                          },
+                          "purchasePrice": {
+                            "type": "number"
+                          },
+                          "sellPrice": {
+                            "type": "number"
                           },
                           "acquiredAt": {
                             "type": "string"
@@ -19318,6 +19512,12 @@
                             "format": "uuid",
                             "type": "string"
                           },
+                          "purchasePrice": {
+                            "type": "number"
+                          },
+                          "sellPrice": {
+                            "type": "number"
+                          },
                           "acquiredAt": {
                             "type": "string"
                           },
@@ -19436,6 +19636,12 @@
                             "format": "uuid",
                             "type": "string"
                           },
+                          "purchasePrice": {
+                            "type": "number"
+                          },
+                          "sellPrice": {
+                            "type": "number"
+                          },
                           "acquiredAt": {
                             "type": "string"
                           },
@@ -19482,6 +19688,1058 @@
               "backpackCount",
               "backpack",
               "equipped"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "GetStateResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "gold": {
+                "type": "number"
+              },
+              "offers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "userOfferId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "slot": {
+                      "anyOf": [
+                        {
+                          "const": "helm",
+                          "type": "string"
+                        },
+                        {
+                          "const": "chest",
+                          "type": "string"
+                        },
+                        {
+                          "const": "legs",
+                          "type": "string"
+                        },
+                        {
+                          "const": "boots",
+                          "type": "string"
+                        },
+                        {
+                          "const": "shield",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "courseId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "courseTitle": {
+                      "type": "string"
+                    },
+                    "price": {
+                      "type": "number"
+                    },
+                    "resistancePercent": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "userOfferId",
+                    "name",
+                    "slot",
+                    "courseId",
+                    "price",
+                    "resistancePercent"
+                  ]
+                }
+              },
+              "buybacks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "slot": {
+                      "anyOf": [
+                        {
+                          "const": "helm",
+                          "type": "string"
+                        },
+                        {
+                          "const": "chest",
+                          "type": "string"
+                        },
+                        {
+                          "const": "legs",
+                          "type": "string"
+                        },
+                        {
+                          "const": "boots",
+                          "type": "string"
+                        },
+                        {
+                          "const": "shield",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "courseId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "courseTitle": {
+                      "type": "string"
+                    },
+                    "resistancePercent": {
+                      "type": "number"
+                    },
+                    "price": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "slot",
+                    "courseId",
+                    "resistancePercent",
+                    "price"
+                  ]
+                }
+              },
+              "backpack": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "userId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "slot": {
+                      "anyOf": [
+                        {
+                          "const": "helm",
+                          "type": "string"
+                        },
+                        {
+                          "const": "chest",
+                          "type": "string"
+                        },
+                        {
+                          "const": "legs",
+                          "type": "string"
+                        },
+                        {
+                          "const": "boots",
+                          "type": "string"
+                        },
+                        {
+                          "const": "shield",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "courseId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "courseTitle": {
+                      "type": "string"
+                    },
+                    "resistancePercent": {
+                      "type": "number"
+                    },
+                    "location": {
+                      "const": "backpack",
+                      "type": "string"
+                    },
+                    "source": {
+                      "anyOf": [
+                        {
+                          "const": "drop",
+                          "type": "string"
+                        },
+                        {
+                          "const": "shop",
+                          "type": "string"
+                        },
+                        {
+                          "const": "admin",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "dungeonRunId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "enemyId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "purchasePrice": {
+                      "type": "number"
+                    },
+                    "sellPrice": {
+                      "type": "number"
+                    },
+                    "acquiredAt": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "equippedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "userId",
+                    "slot",
+                    "courseId",
+                    "resistancePercent",
+                    "location",
+                    "source",
+                    "acquiredAt",
+                    "createdAt",
+                    "updatedAt"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "gold",
+              "offers",
+              "buybacks",
+              "backpack"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "BuyBody": {
+        "type": "object",
+        "properties": {
+          "offerId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "offerId"
+        ]
+      },
+      "BuyResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "gold": {
+                "type": "number"
+              },
+              "offers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "userOfferId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "slot": {
+                      "anyOf": [
+                        {
+                          "const": "helm",
+                          "type": "string"
+                        },
+                        {
+                          "const": "chest",
+                          "type": "string"
+                        },
+                        {
+                          "const": "legs",
+                          "type": "string"
+                        },
+                        {
+                          "const": "boots",
+                          "type": "string"
+                        },
+                        {
+                          "const": "shield",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "courseId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "courseTitle": {
+                      "type": "string"
+                    },
+                    "price": {
+                      "type": "number"
+                    },
+                    "resistancePercent": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "userOfferId",
+                    "name",
+                    "slot",
+                    "courseId",
+                    "price",
+                    "resistancePercent"
+                  ]
+                }
+              },
+              "buybacks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "slot": {
+                      "anyOf": [
+                        {
+                          "const": "helm",
+                          "type": "string"
+                        },
+                        {
+                          "const": "chest",
+                          "type": "string"
+                        },
+                        {
+                          "const": "legs",
+                          "type": "string"
+                        },
+                        {
+                          "const": "boots",
+                          "type": "string"
+                        },
+                        {
+                          "const": "shield",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "courseId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "courseTitle": {
+                      "type": "string"
+                    },
+                    "resistancePercent": {
+                      "type": "number"
+                    },
+                    "price": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "slot",
+                    "courseId",
+                    "resistancePercent",
+                    "price"
+                  ]
+                }
+              },
+              "backpack": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "userId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "slot": {
+                      "anyOf": [
+                        {
+                          "const": "helm",
+                          "type": "string"
+                        },
+                        {
+                          "const": "chest",
+                          "type": "string"
+                        },
+                        {
+                          "const": "legs",
+                          "type": "string"
+                        },
+                        {
+                          "const": "boots",
+                          "type": "string"
+                        },
+                        {
+                          "const": "shield",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "courseId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "courseTitle": {
+                      "type": "string"
+                    },
+                    "resistancePercent": {
+                      "type": "number"
+                    },
+                    "location": {
+                      "const": "backpack",
+                      "type": "string"
+                    },
+                    "source": {
+                      "anyOf": [
+                        {
+                          "const": "drop",
+                          "type": "string"
+                        },
+                        {
+                          "const": "shop",
+                          "type": "string"
+                        },
+                        {
+                          "const": "admin",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "dungeonRunId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "enemyId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "purchasePrice": {
+                      "type": "number"
+                    },
+                    "sellPrice": {
+                      "type": "number"
+                    },
+                    "acquiredAt": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "equippedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "userId",
+                    "slot",
+                    "courseId",
+                    "resistancePercent",
+                    "location",
+                    "source",
+                    "acquiredAt",
+                    "createdAt",
+                    "updatedAt"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "gold",
+              "offers",
+              "buybacks",
+              "backpack"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SellBody": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "itemId"
+        ]
+      },
+      "SellResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "gold": {
+                "type": "number"
+              },
+              "offers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "userOfferId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "slot": {
+                      "anyOf": [
+                        {
+                          "const": "helm",
+                          "type": "string"
+                        },
+                        {
+                          "const": "chest",
+                          "type": "string"
+                        },
+                        {
+                          "const": "legs",
+                          "type": "string"
+                        },
+                        {
+                          "const": "boots",
+                          "type": "string"
+                        },
+                        {
+                          "const": "shield",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "courseId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "courseTitle": {
+                      "type": "string"
+                    },
+                    "price": {
+                      "type": "number"
+                    },
+                    "resistancePercent": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "userOfferId",
+                    "name",
+                    "slot",
+                    "courseId",
+                    "price",
+                    "resistancePercent"
+                  ]
+                }
+              },
+              "buybacks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "slot": {
+                      "anyOf": [
+                        {
+                          "const": "helm",
+                          "type": "string"
+                        },
+                        {
+                          "const": "chest",
+                          "type": "string"
+                        },
+                        {
+                          "const": "legs",
+                          "type": "string"
+                        },
+                        {
+                          "const": "boots",
+                          "type": "string"
+                        },
+                        {
+                          "const": "shield",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "courseId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "courseTitle": {
+                      "type": "string"
+                    },
+                    "resistancePercent": {
+                      "type": "number"
+                    },
+                    "price": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "slot",
+                    "courseId",
+                    "resistancePercent",
+                    "price"
+                  ]
+                }
+              },
+              "backpack": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "userId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "slot": {
+                      "anyOf": [
+                        {
+                          "const": "helm",
+                          "type": "string"
+                        },
+                        {
+                          "const": "chest",
+                          "type": "string"
+                        },
+                        {
+                          "const": "legs",
+                          "type": "string"
+                        },
+                        {
+                          "const": "boots",
+                          "type": "string"
+                        },
+                        {
+                          "const": "shield",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "courseId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "courseTitle": {
+                      "type": "string"
+                    },
+                    "resistancePercent": {
+                      "type": "number"
+                    },
+                    "location": {
+                      "const": "backpack",
+                      "type": "string"
+                    },
+                    "source": {
+                      "anyOf": [
+                        {
+                          "const": "drop",
+                          "type": "string"
+                        },
+                        {
+                          "const": "shop",
+                          "type": "string"
+                        },
+                        {
+                          "const": "admin",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "dungeonRunId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "enemyId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "purchasePrice": {
+                      "type": "number"
+                    },
+                    "sellPrice": {
+                      "type": "number"
+                    },
+                    "acquiredAt": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "equippedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "userId",
+                    "slot",
+                    "courseId",
+                    "resistancePercent",
+                    "location",
+                    "source",
+                    "acquiredAt",
+                    "createdAt",
+                    "updatedAt"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "gold",
+              "offers",
+              "buybacks",
+              "backpack"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "BuybackBody": {
+        "type": "object",
+        "properties": {
+          "buybackId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "buybackId"
+        ]
+      },
+      "BuybackResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "gold": {
+                "type": "number"
+              },
+              "offers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "userOfferId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "slot": {
+                      "anyOf": [
+                        {
+                          "const": "helm",
+                          "type": "string"
+                        },
+                        {
+                          "const": "chest",
+                          "type": "string"
+                        },
+                        {
+                          "const": "legs",
+                          "type": "string"
+                        },
+                        {
+                          "const": "boots",
+                          "type": "string"
+                        },
+                        {
+                          "const": "shield",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "courseId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "courseTitle": {
+                      "type": "string"
+                    },
+                    "price": {
+                      "type": "number"
+                    },
+                    "resistancePercent": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "userOfferId",
+                    "name",
+                    "slot",
+                    "courseId",
+                    "price",
+                    "resistancePercent"
+                  ]
+                }
+              },
+              "buybacks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "slot": {
+                      "anyOf": [
+                        {
+                          "const": "helm",
+                          "type": "string"
+                        },
+                        {
+                          "const": "chest",
+                          "type": "string"
+                        },
+                        {
+                          "const": "legs",
+                          "type": "string"
+                        },
+                        {
+                          "const": "boots",
+                          "type": "string"
+                        },
+                        {
+                          "const": "shield",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "courseId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "courseTitle": {
+                      "type": "string"
+                    },
+                    "resistancePercent": {
+                      "type": "number"
+                    },
+                    "price": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "slot",
+                    "courseId",
+                    "resistancePercent",
+                    "price"
+                  ]
+                }
+              },
+              "backpack": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "userId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "slot": {
+                      "anyOf": [
+                        {
+                          "const": "helm",
+                          "type": "string"
+                        },
+                        {
+                          "const": "chest",
+                          "type": "string"
+                        },
+                        {
+                          "const": "legs",
+                          "type": "string"
+                        },
+                        {
+                          "const": "boots",
+                          "type": "string"
+                        },
+                        {
+                          "const": "shield",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "courseId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "courseTitle": {
+                      "type": "string"
+                    },
+                    "resistancePercent": {
+                      "type": "number"
+                    },
+                    "location": {
+                      "const": "backpack",
+                      "type": "string"
+                    },
+                    "source": {
+                      "anyOf": [
+                        {
+                          "const": "drop",
+                          "type": "string"
+                        },
+                        {
+                          "const": "shop",
+                          "type": "string"
+                        },
+                        {
+                          "const": "admin",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "dungeonRunId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "enemyId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "purchasePrice": {
+                      "type": "number"
+                    },
+                    "sellPrice": {
+                      "type": "number"
+                    },
+                    "acquiredAt": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "equippedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "userId",
+                    "slot",
+                    "courseId",
+                    "resistancePercent",
+                    "location",
+                    "source",
+                    "acquiredAt",
+                    "createdAt",
+                    "updatedAt"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "gold",
+              "offers",
+              "buybacks",
+              "backpack"
             ]
           }
         },

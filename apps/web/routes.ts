@@ -28,6 +28,7 @@ export const routes: (
           route("play", "modules/Game/Game.layout.tsx");
           route("play/skills", "modules/Game/SkillsTree.page.tsx");
           route("play/equipment", "modules/Game/Equipment.page.tsx");
+          route("play/shop", "modules/Game/Shop.page.tsx");
           route("profile/:id", "modules/Profile/Profile.page.tsx");
         });
         route("course/:courseId/lesson", "modules/Courses/Lesson/Lesson.layout.tsx", () => {

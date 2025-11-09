@@ -14,6 +14,8 @@ export interface UserItemEntity {
   source: ItemSource;
   dungeonRunId?: UUIDType | null;
   enemyId?: UUIDType | null;
+  purchasePrice?: number | null;
+  sellPrice?: number;
   acquiredAt: string;
   createdAt: string;
   updatedAt: string;
@@ -42,6 +44,8 @@ export interface CreateItemPayload {
   source: ItemSource;
   dungeonRunId?: UUIDType;
   enemyId?: UUIDType;
+  purchasePrice?: number | null;
+  sellPrice?: number;
 }
 
 export interface DropContext {

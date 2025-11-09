@@ -14,6 +14,8 @@ export type EquipmentItem = {
   source: EquipmentSource;
   dungeonRunId?: string;
   enemyId?: string;
+  purchasePrice?: number;
+  sellPrice?: number;
   acquiredAt: string;
   createdAt: string;
   updatedAt: string;
@@ -27,4 +29,30 @@ export type InventoryPayload = {
   backpackCount: number;
   backpack: EquipmentItem[];
   equipped: EquippedSlots;
+};
+
+export type ShopOffer = {
+  id: string;
+  userOfferId: string;
+  name: string;
+  description?: string;
+  slot: ItemSlot;
+  courseId: string;
+  courseTitle?: string;
+  price: number;
+  resistancePercent: number;
+};
+
+export type ShopState = {
+  gold: number;
+  offers: ShopOffer[];
+  buybacks: Array<{
+    id: string;
+    slot: ItemSlot;
+    courseId: string;
+    courseTitle?: string;
+    resistancePercent: number;
+    price: number;
+  }>;
+  backpack: EquipmentItem[];
 };

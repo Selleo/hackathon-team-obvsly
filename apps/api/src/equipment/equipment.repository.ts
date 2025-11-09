@@ -27,6 +27,8 @@ export class EquipmentRepository {
     createdAt: userItems.createdAt,
     updatedAt: userItems.updatedAt,
     equippedAt: userItems.equippedAt,
+    purchasePrice: userItems.purchasePrice,
+    sellPrice: userItems.sellPrice,
     courseTitle: courses.title,
   } as const;
 
@@ -67,6 +69,8 @@ export class EquipmentRepository {
         source: payload.source,
         dungeonRunId: payload.dungeonRunId,
         enemyId: payload.enemyId,
+        purchasePrice: payload.purchasePrice ?? null,
+        sellPrice: payload.sellPrice ?? 0,
       })
       .returning({ id: userItems.id });
 
@@ -196,6 +200,17 @@ export class EquipmentRepository {
     await dbInstance.delete(userItems).where(and(eq(userItems.userId, userId), inArray(userItems.id, itemIds)));
   }
 
+  async listBackpackItems(userId: UUIDType, dbInstance: DBInstance = this.db) {
+    const rows = await dbInstance
+      .select(this.selectFields)
+      .from(userItems)
+      .innerJoin(courses, eq(courses.id, userItems.courseId))
+      .where(and(eq(userItems.userId, userId), eq(userItems.location, "backpack")))
+      .orderBy(desc(userItems.createdAt));
+
+    return rows.map((row) => this.mapRow(row));
+  }
+
   private mapRow(row: {
     id: UUIDType;
     userId: UUIDType;
@@ -211,6 +226,8 @@ export class EquipmentRepository {
     createdAt: Date | string;
     updatedAt: Date | string;
     equippedAt: Date | string | null;
+    purchasePrice: number | null;
+    sellPrice: number;
   }): UserItemEntity {
     return {
       id: row.id,
@@ -227,6 +244,8 @@ export class EquipmentRepository {
       createdAt: this.asIso(row.createdAt),
       updatedAt: this.asIso(row.updatedAt),
       equippedAt: row.equippedAt ? this.asIso(row.equippedAt) : undefined,
+      purchasePrice: row.purchasePrice ?? undefined,
+      sellPrice: row.sellPrice,
     };
   }
 

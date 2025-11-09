@@ -138,6 +138,7 @@ export class EquipmentService {
 
     const slot = this.pickSlot();
     const resistancePercent = this.rollResistance(context.enemyKind);
+    const sellPrice = this.computeSellPrice(resistancePercent);
 
     return this.equipmentRepository.insertItem(
       {
@@ -149,6 +150,7 @@ export class EquipmentService {
         source: "drop",
         dungeonRunId: context.dungeonRunId,
         enemyId: context.enemyId,
+        sellPrice,
       },
       dbInstance,
     );
@@ -175,5 +177,9 @@ export class EquipmentService {
     const min = Math.max(1, range.min);
     const max = Math.max(min, range.max);
     return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  private computeSellPrice(resistance: number) {
+    return Math.max(5, resistance * 5);
   }
 }

@@ -34,6 +34,8 @@ export const userItemSchema = Type.Object({
   source: itemSourceSchema,
   dungeonRunId: Type.Optional(UUIDSchema),
   enemyId: Type.Optional(UUIDSchema),
+  purchasePrice: Type.Optional(Type.Number()),
+  sellPrice: Type.Optional(Type.Number()),
   acquiredAt: Type.String(),
   createdAt: Type.String(),
   updatedAt: Type.String(),
