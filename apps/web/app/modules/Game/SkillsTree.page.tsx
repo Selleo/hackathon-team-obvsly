@@ -48,8 +48,21 @@ const NODE_WIDTH = 190;
 const NODE_HEIGHT = 120;
 
 export default function SkillsTreePage() {
+  return (
+    <PageWrapper className="space-y-6">
+      <SkillTreePanel variant="page" />
+    </PageWrapper>
+  );
+}
+
+type SkillTreePanelProps = {
+  variant?: "page" | "overlay";
+};
+
+export const SkillTreePanel = ({ variant = "page" }: SkillTreePanelProps) => {
   const { t } = useTranslation();
   const { toast } = useToast();
+  const isOverlay = variant === "overlay";
 
   const treeQuery = usePassiveSkillsTree();
   const unlockMutation = useUnlockPassiveSkill();
@@ -88,15 +101,30 @@ export default function SkillsTreePage() {
     }
   };
 
+  const headingAccentClass = isOverlay ? "text-primary-200" : "text-primary-700";
+  const headingTitleClass = isOverlay ? "text-white" : "text-neutral-950";
+  const headingDescriptionClass = isOverlay ? "text-white/80" : "text-neutral-800";
+  const cardClass = isOverlay ? "border-white/15 bg-white/5 text-white backdrop-blur-md" : "";
+  const cardDescriptionClass = isOverlay ? "text-white/70" : "text-muted-foreground";
+  const legendTextClass = isOverlay ? "text-white/70" : "text-muted-foreground";
+  const skeletonClass = isOverlay ? "bg-white/10" : undefined;
+  const badgeClass = isOverlay ? "border-white/30 text-white" : undefined;
+  const cardHeaderClass = isOverlay ? "space-y-3 text-white" : "space-y-3";
+  const lockedLegendColor = isOverlay ? "bg-white/20" : "bg-muted";
+  const availableLegendColor = isOverlay ? "bg-primary-200" : "bg-primary-300";
+  const unlockedLegendColor = isOverlay ? "bg-emerald-400" : "bg-emerald-500";
+  const emptyStateClass = isOverlay ? "text-white/70" : "text-muted-foreground";
+  const alertClass = isOverlay ? "border-red-500/40 bg-red-500/10 text-white" : undefined;
+
   const renderContent = () => {
     if (treeQuery.isLoading) {
       return (
-        <Card>
+        <Card className={cardClass}>
           <CardHeader>
-            <CardTitle>{t("skillTreePage.states.loading")}</CardTitle>
+            <CardTitle className={headingTitleClass}>{t("skillTreePage.states.loading")}</CardTitle>
           </CardHeader>
           <CardContent>
-            <Skeleton className="h-[420px] w-full" />
+            <Skeleton className={cn("h-[420px] w-full", skeletonClass)} />
           </CardContent>
         </Card>
       );
@@ -104,7 +132,7 @@ export default function SkillsTreePage() {
 
     if (treeQuery.error) {
       return (
-        <Alert variant="destructive">
+        <Alert variant="destructive" className={cn(alertClass)}>
           <AlertTitle>{t("skillTreePage.states.error")}</AlertTitle>
           <AlertDescription>{treeQuery.error.message}</AlertDescription>
         </Alert>
@@ -114,8 +142,8 @@ export default function SkillsTreePage() {
     const data = treeQuery.data;
     if (!data || !data.nodes.length) {
       return (
-        <Card>
-          <CardContent className="py-12 text-center text-muted-foreground">
+        <Card className={cardClass}>
+          <CardContent className={cn("py-12 text-center", emptyStateClass)}>
             {t("skillTreePage.states.empty")}
           </CardContent>
         </Card>
@@ -123,20 +151,24 @@ export default function SkillsTreePage() {
     }
 
     return (
-      <Card>
-        <CardHeader className="space-y-3">
+      <Card className={cardClass}>
+        <CardHeader className={cardHeaderClass}>
           <div>
-            <CardTitle className="text-xl">{t("skillTreePage.title")}</CardTitle>
-            <p className="text-muted-foreground">{t("skillTreePage.description")}</p>
+            <CardTitle className={cn("text-xl", headingTitleClass)}>
+              {t("skillTreePage.title")}
+            </CardTitle>
+            <p className={cn("text-muted-foreground", cardDescriptionClass)}>
+              {t("skillTreePage.description")}
+            </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <Badge variant="outline">
+            <Badge variant="outline" className={badgeClass}>
               {t("skillTreePage.availablePoints", { count: data.skillPoints })}
             </Badge>
-            <div className="flex gap-2 text-sm text-muted-foreground">
-              <LegendDot color="bg-muted" label={t("skillTreePage.legend.locked")} />
-              <LegendDot color="bg-primary-300" label={t("skillTreePage.legend.available")} />
-              <LegendDot color="bg-emerald-500" label={t("skillTreePage.legend.unlocked")} />
+            <div className={cn("flex gap-2 text-sm", legendTextClass)}>
+              <LegendDot color={lockedLegendColor} label={t("skillTreePage.legend.locked")} />
+              <LegendDot color={availableLegendColor} label={t("skillTreePage.legend.available")} />
+              <LegendDot color={unlockedLegendColor} label={t("skillTreePage.legend.unlocked")} />
             </div>
             <div className="ml-auto flex gap-2">
               <Button
@@ -163,18 +195,21 @@ export default function SkillsTreePage() {
   };
 
   return (
-    <PageWrapper className="space-y-6">
+    <div className={cn("flex h-full flex-col gap-4", isOverlay && "text-white")}>
       <header className="flex flex-col gap-2">
-        <p className="details-sm font-semibold uppercase tracking-wide text-primary-700">
+        <p className={cn("details-sm font-semibold uppercase tracking-wide", headingAccentClass)}>
           {t("skillTreePage.subtitle")}
         </p>
-        <h1 className="h4 text-neutral-950">{t("skillTreePage.title")}</h1>
+        <h1 className={cn("h4", headingTitleClass)}>{t("skillTreePage.title")}</h1>
+        <p className={cn("body-md text-muted-foreground", headingDescriptionClass)}>
+          {t("skillTreePage.description")}
+        </p>
       </header>
 
       <TooltipProvider delayDuration={150}>{renderContent()}</TooltipProvider>
-    </PageWrapper>
+    </div>
   );
-}
+};
 
 const LegendDot = ({ color, label }: { color: string; label: string }) => (
   <span className="flex items-center gap-1.5">

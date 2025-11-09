@@ -50,11 +50,6 @@ export const getNavigationConfig = (t: TFunction): NavigationGroups[] => [
         path: "play",
         iconName: "Play",
       },
-      {
-        label: t("navigationSideBar.skillTree"),
-        path: "play/skills",
-        iconName: "Flame",
-      },
     ],
   },
   {

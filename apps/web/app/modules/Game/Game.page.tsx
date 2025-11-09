@@ -19,7 +19,6 @@ import {
   useResetDungeonRun,
   useSubmitDungeonAnswer,
 } from "~/api/queries/useDungeonRun";
-import { PageWrapper } from "~/components/PageWrapper";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -33,9 +32,6 @@ import {
 } from "~/components/ui/dialog";
 import { useToast } from "~/components/ui/use-toast";
 import { cn } from "~/lib/utils";
-import { setPageTitle } from "~/utils/setPageTitle";
-
-import type { MetaFunction } from "@remix-run/react";
 import type {
   AnswerQuestionOutcome,
   DungeonData,
@@ -53,8 +49,6 @@ const formatErrorMessage = (payload?: DungeonErrorShape, fallback?: string) => {
   if (Array.isArray(payload.message)) return payload.message.join("\n");
   return fallback;
 };
-
-export const meta: MetaFunction = ({ matches }) => setPageTitle(matches, "pages.play");
 
 const QUESTION_MODAL_DELAY_MS = 1000;
 
@@ -207,14 +201,14 @@ export default function GamePage() {
   };
 
   return (
-    <PageWrapper className="space-y-8">
+    <div className="flex h-full flex-col gap-6 text-white">
       <header className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="space-y-2">
-          <p className="details-sm font-semibold uppercase tracking-wide text-primary-700">
+          <p className="details-sm font-semibold uppercase tracking-wide text-primary-200">
             {t("gamePage.subtitle")}
           </p>
-          <h1 className="h4 text-neutral-950">{t("gamePage.title")}</h1>
-          <p className="body-lg-md text-neutral-800">{t("gamePage.description")}</p>
+          <h1 className="h4 text-white">{t("gamePage.title")}</h1>
+          <p className="body-lg-md text-white/80">{t("gamePage.description")}</p>
         </div>
         <div className="flex flex-wrap gap-3">
           <Button
@@ -237,9 +231,8 @@ export default function GamePage() {
           </Button>
         </div>
       </header>
-
-      {renderMainCard()}
-    </PageWrapper>
+      <div className="flex-1 overflow-y-auto pr-1">{renderMainCard()}</div>
+    </div>
   );
 }
 
