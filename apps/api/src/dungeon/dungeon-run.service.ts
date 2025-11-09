@@ -16,6 +16,7 @@ import type {
   AnswerQuestionOutcome,
   AnswerQuestionPayload,
   AnswerQuestionResult,
+  DungeonReviewResponse,
   DungeonRunState,
   RunStatus,
 } from "./dungeon.types";
@@ -333,6 +334,28 @@ export class DungeonRunService {
         outcome,
       };
     });
+  }
+
+  async getRunReviewTopics(userId: UUIDType, runId: UUIDType): Promise<DungeonReviewResponse> {
+    const run = await this.dungeonRepository.findRunContext(runId);
+    if (!run) {
+      throw new NotFoundException("Nie znaleziono wskazanego podejścia");
+    }
+    if (run.userId !== userId) {
+      throw new ForbiddenException("To podejście nie należy do zalogowanego użytkownika");
+    }
+    if (run.status !== "won" && run.status !== "lost") {
+      throw new BadRequestException("To podejście nie zostało jeszcze zakończone");
+    }
+
+    const reviewData = await this.dungeonRepository.listRunReviewTopics(runId);
+
+    return {
+      runId,
+      status: run.status as RunStatus,
+      totalWrongAnswers: reviewData.totalWrongAnswers,
+      topics: reviewData.topics,
+    };
   }
 
   private async createRunWithEncounters(

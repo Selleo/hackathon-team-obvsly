@@ -141,3 +141,33 @@ export interface AnswerQuestionResult {
   state: DungeonRunState;
   outcome: AnswerQuestionOutcome;
 }
+
+export interface DungeonReviewLesson {
+  lessonId: UUIDType;
+  lessonTitle?: string;
+  wrongAnswerCount: number;
+  questionIds: UUIDType[];
+  lastAnsweredAt: string;
+}
+
+export interface DungeonReviewChapter {
+  chapterId: UUIDType;
+  chapterTitle?: string;
+  lessons: DungeonReviewLesson[];
+}
+
+export interface DungeonReviewTopic {
+  courseId: UUIDType;
+  courseTitle?: string;
+  chapters: DungeonReviewChapter[];
+}
+
+export interface DungeonReviewData {
+  totalWrongAnswers: number;
+  topics: DungeonReviewTopic[];
+}
+
+export interface DungeonReviewResponse extends DungeonReviewData {
+  runId: UUIDType;
+  status: RunStatus;
+}

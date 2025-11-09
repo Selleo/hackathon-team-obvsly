@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post } from "@nestjs/common";
+import { Body, Controller, Get, Param, Post } from "@nestjs/common";
 import { Validate } from "nestjs-typebox";
 
 import { UUIDType } from "src/common";
@@ -11,6 +11,7 @@ import {
   answerQuestionResponseSchema,
   dungeonResponseSchema,
   dungeonRunResponseSchema,
+  dungeonReviewResponseSchema,
 } from "./dungeon.schema";
 import { DungeonService } from "./dungeon.service";
 
@@ -66,6 +67,13 @@ export class DungeonController {
     @CurrentUser("userId") userId: UUIDType,
   ) {
     const data = await this.dungeonRunService.submitAnswer(userId, body);
+    return { data };
+  }
+
+  @Get("run/:runId/review-topics")
+  @Validate({ response: dungeonReviewResponseSchema })
+  async getRunReviewTopics(@Param("runId") runId: UUIDType, @CurrentUser("userId") userId: UUIDType) {
+    const data = await this.dungeonRunService.getRunReviewTopics(userId, runId);
     return { data };
   }
 }

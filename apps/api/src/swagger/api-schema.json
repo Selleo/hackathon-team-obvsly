@@ -4658,6 +4658,32 @@
         }
       }
     },
+    "/api/dungeons/run/{runId}/review-topics": {
+      "get": {
+        "operationId": "DungeonController_getRunReviewTopics",
+        "parameters": [
+          {
+            "name": "runId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetRunReviewTopicsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/passive-skills/tree": {
       "get": {
         "operationId": "PassiveSkillsController_getTree",
@@ -16933,6 +16959,124 @@
             "required": [
               "state",
               "outcome"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "GetRunReviewTopicsResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "status": {
+                "anyOf": [
+                  {
+                    "const": "in_progress",
+                    "type": "string"
+                  },
+                  {
+                    "const": "won",
+                    "type": "string"
+                  },
+                  {
+                    "const": "lost",
+                    "type": "string"
+                  },
+                  {
+                    "const": "abandoned",
+                    "type": "string"
+                  }
+                ]
+              },
+              "totalWrongAnswers": {
+                "type": "number"
+              },
+              "topics": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "courseId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "courseTitle": {
+                      "type": "string"
+                    },
+                    "chapters": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "chapterId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "chapterTitle": {
+                            "type": "string"
+                          },
+                          "lessons": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "lessonId": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                },
+                                "lessonTitle": {
+                                  "type": "string"
+                                },
+                                "wrongAnswerCount": {
+                                  "type": "number"
+                                },
+                                "questionIds": {
+                                  "type": "array",
+                                  "items": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  }
+                                },
+                                "lastAnsweredAt": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "lessonId",
+                                "wrongAnswerCount",
+                                "questionIds",
+                                "lastAnsweredAt"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "chapterId",
+                          "lessons"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "courseId",
+                    "chapters"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "runId",
+              "status",
+              "totalWrongAnswers",
+              "topics"
             ]
           }
         },

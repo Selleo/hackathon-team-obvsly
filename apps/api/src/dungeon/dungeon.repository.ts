@@ -25,6 +25,9 @@ import type {
   CourseEnrollmentSummary,
   DungeonEnemyResponse,
   DungeonQuestionResponse,
+  DungeonReviewData,
+  DungeonReviewLesson,
+  DungeonReviewTopic,
   EncounterState,
   EnemyKind,
   EnemyPlan,
@@ -824,6 +827,160 @@ export class DungeonRepository {
       .where(eq(enemyQuestions.id, questionId));
 
     return question ?? null;
+  }
+
+  async listRunReviewTopics(
+    runId: UUIDType,
+    dbInstance: DatabasePg = this.db,
+  ): Promise<DungeonReviewData> {
+    const rows = await dbInstance
+      .select({
+        questionId: runAnswers.questionId,
+        answeredAt: runAnswers.answeredAt,
+        lmsRef: sql<Record<string, UUIDType> | null>`${enemyQuestions.lmsRef}`,
+        origin: sql<Record<string, unknown> | null>`${enemyQuestions.origin}`,
+        courseId: dungeonEnemies.categoryId,
+        courseTitle: sql<string | null>`${courses.title}`,
+      })
+      .from(runAnswers)
+      .innerJoin(runEncounters, eq(runEncounters.id, runAnswers.encounterId))
+      .innerJoin(enemyQuestions, eq(enemyQuestions.id, runAnswers.questionId))
+      .innerJoin(dungeonEnemies, eq(dungeonEnemies.id, runEncounters.dungeonEnemyId))
+      .leftJoin(courses, eq(courses.id, dungeonEnemies.categoryId))
+      .where(and(eq(runEncounters.runId, runId), eq(runAnswers.isCorrect, false)))
+      .orderBy(desc(runAnswers.answeredAt));
+
+    type ChapterAccumulator = {
+      chapterId: UUIDType;
+      chapterTitle?: string;
+      lessons: Map<UUIDType, DungeonReviewLesson>;
+    };
+
+    type CourseAccumulator = {
+      courseId: UUIDType;
+      courseTitle?: string;
+      chapters: Map<UUIDType, ChapterAccumulator>;
+    };
+
+    const courseMap = new Map<UUIDType, CourseAccumulator>();
+    let totalWrongAnswers = 0;
+
+    for (const row of rows) {
+      if (!row.courseId) continue;
+      const lmsRef = this.parseJsonValue<{ lessonId?: UUIDType; chapterId?: UUIDType }>(row.lmsRef);
+      if (!lmsRef?.lessonId || !lmsRef?.chapterId) {
+        continue;
+      }
+
+      totalWrongAnswers += 1;
+      const origin = this.parseJsonValue<{ lessonTitle?: string; chapterTitle?: string }>(row.origin);
+
+      let courseEntry = courseMap.get(row.courseId);
+      if (!courseEntry) {
+        courseEntry = {
+          courseId: row.courseId,
+          courseTitle: row.courseTitle ?? undefined,
+          chapters: new Map(),
+        };
+        courseMap.set(row.courseId, courseEntry);
+      } else if (!courseEntry.courseTitle && row.courseTitle) {
+        courseEntry.courseTitle = row.courseTitle;
+      }
+
+      let chapterEntry = courseEntry.chapters.get(lmsRef.chapterId);
+      if (!chapterEntry) {
+        chapterEntry = {
+          chapterId: lmsRef.chapterId,
+          chapterTitle: origin?.chapterTitle ?? undefined,
+          lessons: new Map(),
+        };
+        courseEntry.chapters.set(lmsRef.chapterId, chapterEntry);
+      } else if (!chapterEntry.chapterTitle && origin?.chapterTitle) {
+        chapterEntry.chapterTitle = origin.chapterTitle;
+      }
+
+      let lessonEntry = chapterEntry.lessons.get(lmsRef.lessonId);
+      if (!lessonEntry) {
+        lessonEntry = {
+          lessonId: lmsRef.lessonId,
+          lessonTitle: origin?.lessonTitle ?? undefined,
+          wrongAnswerCount: 0,
+          questionIds: [],
+          lastAnsweredAt: "",
+        };
+        chapterEntry.lessons.set(lmsRef.lessonId, lessonEntry);
+      } else if (!lessonEntry.lessonTitle && origin?.lessonTitle) {
+        lessonEntry.lessonTitle = origin.lessonTitle;
+      }
+
+      lessonEntry.wrongAnswerCount += 1;
+      lessonEntry.questionIds.push(row.questionId);
+
+      const answeredAtIso = row.answeredAt
+        ? row.answeredAt instanceof Date
+          ? row.answeredAt.toISOString()
+          : new Date(row.answeredAt).toISOString()
+        : new Date().toISOString();
+
+      if (!lessonEntry.lastAnsweredAt || lessonEntry.lastAnsweredAt < answeredAtIso) {
+        lessonEntry.lastAnsweredAt = answeredAtIso;
+      }
+    }
+
+    const sortLessons = (lessons: DungeonReviewLesson[]) =>
+      lessons.sort((a, b) => {
+        if (b.wrongAnswerCount !== a.wrongAnswerCount) {
+          return b.wrongAnswerCount - a.wrongAnswerCount;
+        }
+        return b.lastAnsweredAt.localeCompare(a.lastAnsweredAt);
+      });
+
+    const sumLessonCount = (lessons: DungeonReviewLesson[]) =>
+      lessons.reduce((sum, lesson) => sum + lesson.wrongAnswerCount, 0);
+
+    const topics: DungeonReviewTopic[] = Array.from(courseMap.values())
+      .map((course) => {
+        const chapters = Array.from(course.chapters.values()).map((chapter) => {
+          const lessons = sortLessons(Array.from(chapter.lessons.values()));
+          return {
+            chapterId: chapter.chapterId,
+            chapterTitle: chapter.chapterTitle,
+            lessons,
+          };
+        });
+
+        chapters.sort((a, b) => {
+          const bCount = sumLessonCount(b.lessons);
+          const aCount = sumLessonCount(a.lessons);
+          if (bCount !== aCount) {
+            return bCount - aCount;
+          }
+          const aTitle = a.chapterTitle ?? "";
+          const bTitle = b.chapterTitle ?? "";
+          return aTitle.localeCompare(bTitle);
+        });
+
+        return {
+          courseId: course.courseId,
+          courseTitle: course.courseTitle,
+          chapters,
+        };
+      })
+      .sort((a, b) => {
+        const bCount = b.chapters.reduce((sum, chapter) => sum + sumLessonCount(chapter.lessons), 0);
+        const aCount = a.chapters.reduce((sum, chapter) => sum + sumLessonCount(chapter.lessons), 0);
+        if (bCount !== aCount) {
+          return bCount - aCount;
+        }
+        const aTitle = a.courseTitle ?? "";
+        const bTitle = b.courseTitle ?? "";
+        return aTitle.localeCompare(bTitle);
+      });
+
+    return {
+      totalWrongAnswers,
+      topics,
+    };
   }
 
   async findQuestionOptionByLabel(

@@ -57,6 +57,26 @@ const runStatusSchema = Type.Union([
 
 const nullableString = Type.Union([Type.String(), Type.Null()]);
 
+const reviewLessonSchema = Type.Object({
+  lessonId: UUIDSchema,
+  lessonTitle: Type.Optional(Type.String()),
+  wrongAnswerCount: Type.Number(),
+  questionIds: Type.Array(UUIDSchema),
+  lastAnsweredAt: Type.String(),
+});
+
+const reviewChapterSchema = Type.Object({
+  chapterId: UUIDSchema,
+  chapterTitle: Type.Optional(Type.String()),
+  lessons: Type.Array(reviewLessonSchema),
+});
+
+const reviewTopicSchema = Type.Object({
+  courseId: UUIDSchema,
+  courseTitle: Type.Optional(Type.String()),
+  chapters: Type.Array(reviewChapterSchema),
+});
+
 const dungeonRunEncounterSchema = Type.Object({
   id: UUIDSchema,
   runId: UUIDSchema,
@@ -123,3 +143,12 @@ export const answerQuestionResponseSchema = baseResponse(
 );
 
 export type AnswerQuestionBody = Static<typeof answerQuestionBodySchema>;
+
+export const dungeonReviewResponseSchema = baseResponse(
+  Type.Object({
+    runId: UUIDSchema,
+    status: runStatusSchema,
+    totalWrongAnswers: Type.Number(),
+    topics: Type.Array(reviewTopicSchema),
+  }),
+);
