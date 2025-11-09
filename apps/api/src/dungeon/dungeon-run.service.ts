@@ -162,15 +162,15 @@ export class DungeonRunService {
         throw new BadRequestException("Nie znaleziono wskazanej odpowiedzi");
       }
 
-      const alreadyAnswered = await this.dungeonRepository.hasEncounterAnswerForQuestion(
-        encounter.id,
-        payload.questionId,
-        trx,
-      );
+      // const alreadyAnswered = await this.dungeonRepository.hasEncounterAnswerForQuestion(
+      //   encounter.id,
+      //   payload.questionId,
+      //   trx,
+      // );
 
-      if (alreadyAnswered) {
-        throw new BadRequestException("Odpowiedź na to pytanie została już przesłana");
-      }
+      // if (alreadyAnswered) {
+      //   throw new BadRequestException("Odpowiedź na to pytanie została już przesłana");
+      // }
 
       const isCorrect = option.isCorrect;
       const resistanceBreakdown = await this.equipmentService.getResistanceForCourse(

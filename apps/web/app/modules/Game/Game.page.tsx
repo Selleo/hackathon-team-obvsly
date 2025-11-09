@@ -214,8 +214,6 @@ export default function GamePage() {
       <CombatStage
         dungeon={dungeon}
         run={runState}
-        onRegenerate={handleRegenerate}
-        onManualGenerate={handleManualGenerate}
         onDefeatReady={handleDefeatReady}
       />
     );
@@ -235,10 +233,6 @@ export default function GamePage() {
       isDefeated={defeatAcknowledged}
       onPlay={handleStartGame}
       onRetry={() => resetRunMutation.mutate()}
-      onRegenerate={handleRegenerate}
-      onGenerate={handleManualGenerate}
-      isRegenerating={regenerateMutation.isPending}
-      isGenerating={generateMutation.isPending}
       isRetrying={resetRunMutation.isPending}
     />
   );
@@ -253,22 +247,6 @@ export default function GamePage() {
         <div className="space-y-2">
           <h1 className="h4 text-white">{t("gamePage.title")}</h1>
           <p className="body-lg-md text-white/80">{t("gamePage.description")}</p>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <Button variant="secondary" onClick={handleManualGenerate} disabled={isBusy}>
-            {generateMutation.isPending
-              ? t("gamePage.actions.generating")
-              : t("gamePage.actions.generate")}
-          </Button>
-          <Button
-            variant="default"
-            onClick={handleRegenerate}
-            disabled={regenerateMutation.isPending || generateMutation.isPending || !dungeon}
-          >
-            {regenerateMutation.isPending
-              ? t("gamePage.actions.regenerating")
-              : t("gamePage.actions.regenerate")}
-          </Button>
         </div>
       </header>
       <div className="flex-1">{renderScene()}</div>
@@ -412,14 +390,10 @@ const createCombatMachine = () =>
 const CombatStage = ({
   dungeon,
   run,
-  onRegenerate,
-  onManualGenerate,
   onDefeatReady,
 }: {
   dungeon: DungeonData;
   run: DungeonRunState;
-  onRegenerate: () => void;
-  onManualGenerate: () => void;
   onDefeatReady?: () => void;
 }) => {
   const { t } = useTranslation();
@@ -544,8 +518,6 @@ const CombatStage = ({
     Boolean(isQuestionModalOpen && modalQuestion) && !questionDialogDismissed && !questionModalDelayActive;
   const isVictoryModalOpen = state.matches("victory");
   const isFinalBattle = state.matches("completed") || run.status === "won";
-  const showQuestionResumeButton =
-    Boolean(modalQuestion) && isQuestionModalOpen && questionDialogDismissed && !questionModalDelayActive;
   const defeatReady =
     run.status === "lost" &&
     !isRunInProgress &&
@@ -632,14 +604,6 @@ const CombatStage = ({
         />
       </div>
 
-      {showQuestionResumeButton && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-32 z-30 flex justify-center">
-          <Button className="pointer-events-auto" onClick={() => setQuestionDialogDismissed(false)}>
-            {t("gamePage.actions.continue")}
-          </Button>
-        </div>
-      )}
-
       <QuestionDialog
         open={shouldShowQuestionDialog}
         question={modalQuestion}
@@ -658,7 +622,6 @@ const CombatStage = ({
         isFinal={isFinalBattle}
         enemyLabel={victoryEnemy ? getEnemyLabel(victoryEnemy, t) : ""}
         onContinue={continueAfterVictory}
-        onFinish={() => (isFinalBattle ? onRegenerate() : undefined)}
       />
     </div>
   );
