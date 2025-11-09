@@ -17295,6 +17295,9 @@
                       "format": "uuid",
                       "type": "string"
                     },
+                    "courseTitle": {
+                      "type": "string"
+                    },
                     "resistancePercent": {
                       "type": "number"
                     },
@@ -17407,6 +17410,9 @@
                           },
                           "courseId": {
                             "format": "uuid",
+                            "type": "string"
+                          },
+                          "courseTitle": {
                             "type": "string"
                           },
                           "resistancePercent": {
@@ -17524,6 +17530,9 @@
                             "format": "uuid",
                             "type": "string"
                           },
+                          "courseTitle": {
+                            "type": "string"
+                          },
                           "resistancePercent": {
                             "type": "number"
                           },
@@ -17637,6 +17646,9 @@
                           },
                           "courseId": {
                             "format": "uuid",
+                            "type": "string"
+                          },
+                          "courseTitle": {
                             "type": "string"
                           },
                           "resistancePercent": {
@@ -17754,6 +17766,9 @@
                             "format": "uuid",
                             "type": "string"
                           },
+                          "courseTitle": {
+                            "type": "string"
+                          },
                           "resistancePercent": {
                             "type": "number"
                           },
@@ -17867,6 +17882,9 @@
                           },
                           "courseId": {
                             "format": "uuid",
+                            "type": "string"
+                          },
+                          "courseTitle": {
                             "type": "string"
                           },
                           "resistancePercent": {
@@ -18030,6 +18048,9 @@
                       "format": "uuid",
                       "type": "string"
                     },
+                    "courseTitle": {
+                      "type": "string"
+                    },
                     "resistancePercent": {
                       "type": "number"
                     },
@@ -18142,6 +18163,9 @@
                           },
                           "courseId": {
                             "format": "uuid",
+                            "type": "string"
+                          },
+                          "courseTitle": {
                             "type": "string"
                           },
                           "resistancePercent": {
@@ -18259,6 +18283,9 @@
                             "format": "uuid",
                             "type": "string"
                           },
+                          "courseTitle": {
+                            "type": "string"
+                          },
                           "resistancePercent": {
                             "type": "number"
                           },
@@ -18372,6 +18399,9 @@
                           },
                           "courseId": {
                             "format": "uuid",
+                            "type": "string"
+                          },
+                          "courseTitle": {
                             "type": "string"
                           },
                           "resistancePercent": {
@@ -18489,6 +18519,9 @@
                             "format": "uuid",
                             "type": "string"
                           },
+                          "courseTitle": {
+                            "type": "string"
+                          },
                           "resistancePercent": {
                             "type": "number"
                           },
@@ -18602,6 +18635,9 @@
                           },
                           "courseId": {
                             "format": "uuid",
+                            "type": "string"
+                          },
+                          "courseTitle": {
                             "type": "string"
                           },
                           "resistancePercent": {
@@ -18765,6 +18801,9 @@
                       "format": "uuid",
                       "type": "string"
                     },
+                    "courseTitle": {
+                      "type": "string"
+                    },
                     "resistancePercent": {
                       "type": "number"
                     },
@@ -18877,6 +18916,9 @@
                           },
                           "courseId": {
                             "format": "uuid",
+                            "type": "string"
+                          },
+                          "courseTitle": {
                             "type": "string"
                           },
                           "resistancePercent": {
@@ -18994,6 +19036,9 @@
                             "format": "uuid",
                             "type": "string"
                           },
+                          "courseTitle": {
+                            "type": "string"
+                          },
                           "resistancePercent": {
                             "type": "number"
                           },
@@ -19107,6 +19152,9 @@
                           },
                           "courseId": {
                             "format": "uuid",
+                            "type": "string"
+                          },
+                          "courseTitle": {
                             "type": "string"
                           },
                           "resistancePercent": {
@@ -19224,6 +19272,9 @@
                             "format": "uuid",
                             "type": "string"
                           },
+                          "courseTitle": {
+                            "type": "string"
+                          },
                           "resistancePercent": {
                             "type": "number"
                           },
@@ -19337,6 +19388,9 @@
                           },
                           "courseId": {
                             "format": "uuid",
+                            "type": "string"
+                          },
+                          "courseTitle": {
                             "type": "string"
                           },
                           "resistancePercent": {

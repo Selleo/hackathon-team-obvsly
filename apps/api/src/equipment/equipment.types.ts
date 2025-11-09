@@ -8,6 +8,7 @@ export interface UserItemEntity {
   userId: UUIDType;
   slot: ItemSlot;
   courseId: UUIDType;
+  courseTitle?: string;
   resistancePercent: number;
   location: ItemLocation;
   source: ItemSource;

@@ -1842,39 +1842,43 @@
     "tabsDescription": {
       "game": "Enter today's dungeon run",
       "skillTree": "Spend passive skill points",
-      "inventory": "Preview upcoming equipment"
+      "inventory": "Manage your gear"
     },
     "inventory": {
-      "title": "Equipment is on its way",
-      "description": "Soon you will manage weapons and armor that influence each dungeon attempt.",
-      "cta": "Coming soon",
-      "empty": "Slot locked",
-      "sampleTitle": "Concept gear",
-      "sampleSubtitle": "Preview bonuses that will appear here shortly",
-      "rarity": {
-        "legendary": "Legendary",
-        "epic": "Epic",
-        "rare": "Rare"
+      "title": "Equipment",
+      "description": "Wear the items you earned to reduce damage from specific course enemies.",
+      "sections": {
+        "equipped": "Equipped items",
+        "backpack": "Backpack"
       },
-      "items": {
-        "flameBlade": {
-          "name": "Flamebound Blade",
-          "bonus": "+15% damage against mobs"
-        },
-        "obsidianShield": {
-          "name": "Obsidian Bulwark",
-          "bonus": "-20% damage taken on failed answers"
-        },
-        "wisdomCharm": {
-          "name": "Charm of Wisdom",
-          "bonus": "+10% XP after each encounter"
-        }
+      "capacity": "{{current}} / {{capacity}} slots used",
+      "emptySlot": "No item in this slot",
+      "emptyBackpack": "Backpack is empty",
+      "resistance": "-{{value}}% damage",
+      "courseLabel": "Course: {{course}}",
+      "unknownCourse": "Unknown course",
+      "actions": {
+        "equip": "Equip",
+        "equipping": "Equipping...",
+        "unequip": "Unequip",
+        "unequipping": "Unequipping..."
       },
       "slots": {
-        "weapon": "Weapon",
-        "shield": "Shield",
-        "armor": "Armor",
-        "trinket": "Trinket"
+        "helm": "Helmet",
+        "chest": "Chestplate",
+        "legs": "Leggings",
+        "boots": "Boots",
+        "shield": "Shield"
+      },
+      "sources": {
+        "drop": "Drop",
+        "shop": "Shop",
+        "admin": "Granted"
+      },
+      "locations": {
+        "backpack": "Backpack",
+        "equipped": "Equipped",
+        "sold": "Sold"
       }
     },
     "loading": {

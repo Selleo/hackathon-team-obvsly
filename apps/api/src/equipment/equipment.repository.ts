@@ -2,10 +2,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 
 import { DatabasePg, type UUIDType } from "src/common";
-import {
-  studentCourses,
-  userItems,
-} from "src/storage/schema";
+import { courses, studentCourses, userItems } from "src/storage/schema";
 
 import type { CreateItemPayload, ResistanceBreakdown, UserItemEntity } from "./equipment.types";
 import type { ItemLocation, ItemSlot } from "@repo/shared";
@@ -16,24 +13,28 @@ type DBInstance = DatabasePg;
 export class EquipmentRepository {
   constructor(@Inject("DB") private readonly db: DatabasePg) {}
 
+  private readonly selectFields = {
+    id: userItems.id,
+    userId: userItems.userId,
+    slot: userItems.slot,
+    courseId: userItems.courseId,
+    resistancePercent: userItems.resistancePercent,
+    location: userItems.location,
+    source: userItems.source,
+    dungeonRunId: userItems.dungeonRunId,
+    enemyId: userItems.enemyId,
+    acquiredAt: userItems.acquiredAt,
+    createdAt: userItems.createdAt,
+    updatedAt: userItems.updatedAt,
+    equippedAt: userItems.equippedAt,
+    courseTitle: courses.title,
+  } as const;
+
   async listUserItems(userId: UUIDType, dbInstance: DBInstance = this.db): Promise<UserItemEntity[]> {
     const rows = await dbInstance
-      .select({
-        id: userItems.id,
-        userId: userItems.userId,
-        slot: userItems.slot,
-        courseId: userItems.courseId,
-        resistancePercent: userItems.resistancePercent,
-        location: userItems.location,
-        source: userItems.source,
-        dungeonRunId: userItems.dungeonRunId,
-        enemyId: userItems.enemyId,
-        acquiredAt: userItems.acquiredAt,
-        createdAt: userItems.createdAt,
-        updatedAt: userItems.updatedAt,
-        equippedAt: userItems.equippedAt,
-      })
+      .select(this.selectFields)
       .from(userItems)
+      .innerJoin(courses, eq(courses.id, userItems.courseId))
       .where(eq(userItems.userId, userId))
       .orderBy(desc(userItems.location), desc(userItems.createdAt));
 
@@ -46,22 +47,9 @@ export class EquipmentRepository {
     dbInstance: DBInstance = this.db,
   ): Promise<UserItemEntity | null> {
     const [row] = await dbInstance
-      .select({
-        id: userItems.id,
-        userId: userItems.userId,
-        slot: userItems.slot,
-        courseId: userItems.courseId,
-        resistancePercent: userItems.resistancePercent,
-        location: userItems.location,
-        source: userItems.source,
-        dungeonRunId: userItems.dungeonRunId,
-        enemyId: userItems.enemyId,
-        acquiredAt: userItems.acquiredAt,
-        createdAt: userItems.createdAt,
-        updatedAt: userItems.updatedAt,
-        equippedAt: userItems.equippedAt,
-      })
+      .select(this.selectFields)
       .from(userItems)
+      .innerJoin(courses, eq(courses.id, userItems.courseId))
       .where(and(eq(userItems.id, itemId), eq(userItems.userId, userId)));
 
     return row ? this.mapRow(row) : null;
@@ -80,23 +68,17 @@ export class EquipmentRepository {
         dungeonRunId: payload.dungeonRunId,
         enemyId: payload.enemyId,
       })
-      .returning({
-        id: userItems.id,
-        userId: userItems.userId,
-        slot: userItems.slot,
-        courseId: userItems.courseId,
-        resistancePercent: userItems.resistancePercent,
-        location: userItems.location,
-        source: userItems.source,
-        dungeonRunId: userItems.dungeonRunId,
-        enemyId: userItems.enemyId,
-        acquiredAt: userItems.acquiredAt,
-        createdAt: userItems.createdAt,
-        updatedAt: userItems.updatedAt,
-        equippedAt: userItems.equippedAt,
-      });
+      .returning({ id: userItems.id });
 
-    return this.mapRow(row);
+    if (!row) {
+      throw new Error("Nie udało się dodać przedmiotu");
+    }
+
+    const inserted = await this.getItemById(row.id, payload.userId, dbInstance);
+    if (!inserted) {
+      throw new Error("Nie udało się pobrać dodanego przedmiotu");
+    }
+    return inserted;
   }
 
   async updateItemLocation(
@@ -113,23 +95,10 @@ export class EquipmentRepository {
         updatedAt: sql`CURRENT_TIMESTAMP`,
       })
       .where(and(eq(userItems.id, itemId), eq(userItems.userId, userId)))
-      .returning({
-        id: userItems.id,
-        userId: userItems.userId,
-        slot: userItems.slot,
-        courseId: userItems.courseId,
-        resistancePercent: userItems.resistancePercent,
-        location: userItems.location,
-        source: userItems.source,
-        dungeonRunId: userItems.dungeonRunId,
-        enemyId: userItems.enemyId,
-        acquiredAt: userItems.acquiredAt,
-        createdAt: userItems.createdAt,
-        updatedAt: userItems.updatedAt,
-        equippedAt: userItems.equippedAt,
-      });
+      .returning({ id: userItems.id });
 
-    return row ? this.mapRow(row) : null;
+    if (!row) return null;
+    return this.getItemById(row.id, userId, dbInstance);
   }
 
   async findEquippedBySlot(
@@ -138,22 +107,9 @@ export class EquipmentRepository {
     dbInstance: DBInstance = this.db,
   ): Promise<UserItemEntity | null> {
     const [row] = await dbInstance
-      .select({
-        id: userItems.id,
-        userId: userItems.userId,
-        slot: userItems.slot,
-        courseId: userItems.courseId,
-        resistancePercent: userItems.resistancePercent,
-        location: userItems.location,
-        source: userItems.source,
-        dungeonRunId: userItems.dungeonRunId,
-        enemyId: userItems.enemyId,
-        acquiredAt: userItems.acquiredAt,
-        createdAt: userItems.createdAt,
-        updatedAt: userItems.updatedAt,
-        equippedAt: userItems.equippedAt,
-      })
+      .select(this.selectFields)
       .from(userItems)
+      .innerJoin(courses, eq(courses.id, userItems.courseId))
       .where(and(eq(userItems.userId, userId), eq(userItems.slot, slot), eq(userItems.location, "equipped")));
 
     return row ? this.mapRow(row) : null;
@@ -178,22 +134,9 @@ export class EquipmentRepository {
     dbInstance: DBInstance = this.db,
   ): Promise<UserItemEntity[]> {
     const rows = await dbInstance
-      .select({
-        id: userItems.id,
-        userId: userItems.userId,
-        slot: userItems.slot,
-        courseId: userItems.courseId,
-        resistancePercent: userItems.resistancePercent,
-        location: userItems.location,
-        source: userItems.source,
-        dungeonRunId: userItems.dungeonRunId,
-        enemyId: userItems.enemyId,
-        acquiredAt: userItems.acquiredAt,
-        createdAt: userItems.createdAt,
-        updatedAt: userItems.updatedAt,
-        equippedAt: userItems.equippedAt,
-      })
+      .select(this.selectFields)
       .from(userItems)
+      .innerJoin(courses, eq(courses.id, userItems.courseId))
       .where(
         and(
           eq(userItems.userId, userId),
@@ -228,23 +171,10 @@ export class EquipmentRepository {
         updatedAt: sql`CURRENT_TIMESTAMP`,
       })
       .where(and(eq(userItems.userId, userId), eq(userItems.slot, slot), eq(userItems.location, "equipped")))
-      .returning({
-        id: userItems.id,
-        userId: userItems.userId,
-        slot: userItems.slot,
-        courseId: userItems.courseId,
-        resistancePercent: userItems.resistancePercent,
-        location: userItems.location,
-        source: userItems.source,
-        dungeonRunId: userItems.dungeonRunId,
-        enemyId: userItems.enemyId,
-        acquiredAt: userItems.acquiredAt,
-        createdAt: userItems.createdAt,
-        updatedAt: userItems.updatedAt,
-        equippedAt: userItems.equippedAt,
-      });
+      .returning({ id: userItems.id });
 
-    return row ? this.mapRow(row) : null;
+    if (!row) return null;
+    return this.getItemById(row.id, userId, dbInstance);
   }
 
   async isUserEnrolledInCourse(
@@ -271,6 +201,7 @@ export class EquipmentRepository {
     userId: UUIDType;
     slot: ItemSlot;
     courseId: UUIDType;
+    courseTitle?: string | null;
     resistancePercent: number;
     location: ItemLocation;
     source: string;
@@ -286,6 +217,7 @@ export class EquipmentRepository {
       userId: row.userId,
       slot: row.slot,
       courseId: row.courseId,
+      courseTitle: row.courseTitle ?? undefined,
       resistancePercent: row.resistancePercent,
       location: row.location,
       source: row.source as "drop" | "shop" | "admin",

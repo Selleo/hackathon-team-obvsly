@@ -1831,39 +1831,43 @@
     "tabsDescription": {
       "game": "Rozpocznij dzisiejszy dungeon",
       "skillTree": "Wydaj pasywne punkty",
-      "inventory": "Wkrótce zarządzanie sprzętem"
+      "inventory": "Zarządzaj swoim ekwipunkiem"
     },
     "inventory": {
-      "title": "Ekwipunek już w drodze",
-      "description": "Niedługo dobierzesz broń i pancerz wpływające na każdy bieg dungeonu.",
-      "cta": "Już wkrótce",
-      "empty": "Slot zablokowany",
-      "sampleTitle": "Przykładowy sprzęt",
-      "sampleSubtitle": "Podgląd premii, które wkrótce odblokujesz",
-      "rarity": {
-        "legendary": "Legendarny",
-        "epic": "Epicki",
-        "rare": "Rzadki"
+      "title": "Ekwipunek",
+      "description": "Zakładaj zdobyte elementy i redukuj obrażenia od konkretnych kursów.",
+      "sections": {
+        "equipped": "Założone przedmioty",
+        "backpack": "Plecak"
       },
-      "items": {
-        "flameBlade": {
-          "name": "Płomienny Ostrzator",
-          "bonus": "+15% obrażeń przeciw mobom"
-        },
-        "obsidianShield": {
-          "name": "Obsydianowa Tarcza",
-          "bonus": "-20% otrzymanych obrażeń przy błędach"
-        },
-        "wisdomCharm": {
-          "name": "Amulet Mądrości",
-          "bonus": "+10% XP po każdej potyczce"
-        }
+      "capacity": "{{current}} / {{capacity}} zajętych miejsc",
+      "emptySlot": "Brak przedmiotu w tym slocie",
+      "emptyBackpack": "Plecak jest pusty",
+      "resistance": "-{{value}}% obrażeń",
+      "courseLabel": "Kurs: {{course}}",
+      "unknownCourse": "Nieznany kurs",
+      "actions": {
+        "equip": "Załóż",
+        "equipping": "Zakładanie...",
+        "unequip": "Zdejmij",
+        "unequipping": "Zdejmowanie..."
       },
       "slots": {
-        "weapon": "Broń",
-        "shield": "Tarcza",
-        "armor": "Pancerz",
-        "trinket": "Artefakt"
+        "helm": "Hełm",
+        "chest": "Napierśnik",
+        "legs": "Spodnie",
+        "boots": "Buty",
+        "shield": "Tarcza"
+      },
+      "sources": {
+        "drop": "Łup",
+        "shop": "Sklep",
+        "admin": "Przydział"
+      },
+      "locations": {
+        "backpack": "Plecak",
+        "equipped": "Założony",
+        "sold": "Sprzedany"
       }
     },
     "loading": {

@@ -33,3 +33,9 @@ export {
   dungeonQueryOptions,
   dungeonQueryKey,
 } from "./useDungeon";
+export {
+  equipmentQueryKey,
+  useEquipment,
+  useEquipItem,
+  useUnequipItem,
+} from "./useEquipment";

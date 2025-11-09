@@ -28,6 +28,7 @@ export const userItemSchema = Type.Object({
   userId: UUIDSchema,
   slot: itemSlotSchema,
   courseId: UUIDSchema,
+  courseTitle: Type.Optional(Type.String()),
   resistancePercent: Type.Number(),
   location: itemLocationSchema,
   source: itemSourceSchema,

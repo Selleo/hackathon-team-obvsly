@@ -1,13 +1,14 @@
 import { useNavigate } from "@remix-run/react";
-import { useTranslation } from "react-i18next";
 import { useMemo, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
 
 import GameBackground from "~/assets/game/bg-dung.png";
 import { Icon } from "~/components/Icon";
 import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
 import { setPageTitle } from "~/utils/setPageTitle";
+
 import { EquipmentPanel } from "./Equipment.page";
 import GamePage from "./Game.page";
 import { SkillTreePanel } from "./SkillsTree.page";

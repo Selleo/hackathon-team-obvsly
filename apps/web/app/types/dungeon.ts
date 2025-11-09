@@ -1,3 +1,5 @@
+import type { ItemSlot } from "@repo/shared";
+
 export type DungeonQuestionOption = {
   label: "A" | "B" | "C" | "D";
   content: string;
@@ -76,6 +78,18 @@ export type AnswerQuestionOutcome = {
   xpAwarded?: number;
   totalXp?: number;
   firstDefeatBonus?: boolean;
+  resistanceApplied?: {
+    courseId: string;
+    percent: number;
+    itemIds: string[];
+  };
+  itemDrop?: {
+    id: string;
+    slot: ItemSlot;
+    courseId: string;
+    resistancePercent: number;
+    location: "backpack" | "equipped" | "sold";
+  };
 };
 
 export type AnswerQuestionResponse = {
