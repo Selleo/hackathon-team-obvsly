@@ -2,6 +2,8 @@ import type { UUIDType } from "src/common";
 
 export type EnemyKind = "mob" | "boss";
 export type QuestionDifficulty = "easy" | "medium" | "hard";
+export type RunStatus = "in_progress" | "won" | "lost" | "abandoned";
+export type EncounterState = "pending" | "in_progress" | "defeated" | "player_defeated";
 
 export interface CourseEnrollmentSummary {
   courseId: UUIDType;
@@ -82,4 +84,60 @@ export interface DungeonResponse {
   status: string;
   maxHp: number;
   enemies: DungeonEnemyResponse[];
+}
+
+export interface DungeonRunEncounter {
+  id: UUIDType;
+  runId: UUIDType;
+  dungeonEnemyId: UUIDType;
+  order: number;
+  state: EncounterState;
+  correctCount: number;
+  wrongCount: number;
+  damageTaken: number;
+  startedAt?: string | null;
+  finishedAt?: string | null;
+}
+
+export interface DungeonRunState {
+  id: UUIDType;
+  dungeonId: UUIDType;
+  userId: UUIDType;
+  attempt: number;
+  status: RunStatus;
+  startingHp: number;
+  currentHp: number;
+  startedAt: string;
+  finishedAt?: string | null;
+  encounters: DungeonRunEncounter[];
+}
+
+export interface AnswerQuestionPayload {
+  runId: UUIDType;
+  encounterId: UUIDType;
+  enemyId: UUIDType;
+  questionId: UUIDType;
+  answerLabel: GeneratedQuestionOption["label"];
+  responseTimeMs?: number;
+}
+
+export interface AnswerQuestionOutcome {
+  encounterId: UUIDType;
+  enemyId: UUIDType;
+  questionId: UUIDType;
+  isCorrect: boolean;
+  playerHp: number;
+  enemyHp: number;
+  enemyMaxHp: number;
+  runStatus: RunStatus;
+  enemyState: EncounterState;
+  explanation?: string;
+  xpAwarded?: number;
+  totalXp?: number;
+  firstDefeatBonus?: boolean;
+}
+
+export interface AnswerQuestionResult {
+  state: DungeonRunState;
+  outcome: AnswerQuestionOutcome;
 }

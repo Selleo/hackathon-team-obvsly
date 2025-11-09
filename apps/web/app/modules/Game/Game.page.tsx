@@ -1,3 +1,4 @@
+import { DUNGEON_COMBAT, computeDungeonEnemyHp } from "@repo/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMachine } from "@xstate/react";
 import { isAxiosError } from "axios";
@@ -12,6 +13,12 @@ import {
   useGenerateDungeon,
   useRegenerateDungeon,
 } from "~/api/queries/useDungeon";
+import {
+  dungeonRunQueryKey,
+  useDungeonRun,
+  useResetDungeonRun,
+  useSubmitDungeonAnswer,
+} from "~/api/queries/useDungeonRun";
 import { PageWrapper } from "~/components/PageWrapper";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
@@ -24,11 +31,19 @@ import {
   DialogHeader,
   DialogTitle,
 } from "~/components/ui/dialog";
+import { useToast } from "~/components/ui/use-toast";
 import { cn } from "~/lib/utils";
 import { setPageTitle } from "~/utils/setPageTitle";
 
 import type { MetaFunction } from "@remix-run/react";
-import type { DungeonData, DungeonEnemy, DungeonQuestion } from "~/types/dungeon";
+import type {
+  AnswerQuestionOutcome,
+  DungeonData,
+  DungeonEnemy,
+  DungeonQuestion,
+  DungeonRunEncounter,
+  DungeonRunState,
+} from "~/types/dungeon";
 
 type DungeonErrorShape = { message?: string | string[] };
 
@@ -41,6 +56,8 @@ const formatErrorMessage = (payload?: DungeonErrorShape, fallback?: string) => {
 
 export const meta: MetaFunction = ({ matches }) => setPageTitle(matches, "pages.play");
 
+const QUESTION_MODAL_DELAY_MS = 1000;
+
 export default function GamePage() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -50,6 +67,7 @@ export default function GamePage() {
   const handleDungeonUpdate = useCallback(
     (data: DungeonData) => {
       queryClient.setQueryData(dungeonQueryOptions().queryKey, data);
+      queryClient.removeQueries({ queryKey: dungeonRunQueryKey });
     },
     [queryClient],
   );
@@ -65,10 +83,15 @@ export default function GamePage() {
     },
   });
 
-  const isLoadingState =
-    dungeonQuery.isLoading || generateMutation.isPending || regenerateMutation.isPending;
-
   const dungeon = dungeonQuery.data;
+  const runQuery = useDungeonRun({ enabled: Boolean(dungeon) });
+  const runState = runQuery.data;
+
+  const isLoadingState =
+    dungeonQuery.isLoading ||
+    generateMutation.isPending ||
+    regenerateMutation.isPending ||
+    (Boolean(dungeon) && runQuery.isLoading);
 
   const shouldAutoGenerate = useMemo(() => {
     if (!dungeonQuery.isError) return false;
@@ -105,6 +128,7 @@ export default function GamePage() {
 
   const errorContent = dungeonQuery.error;
   const showError = dungeonQuery.isError && !shouldAutoGenerate;
+  const showRunError = !showError && runQuery.isError;
 
   const renderMainCard = () => {
     if (isLoadingState) {
@@ -146,8 +170,39 @@ export default function GamePage() {
       );
     }
 
+    if (showRunError) {
+      return (
+        <Alert variant="destructive">
+          <AlertTitle>{t("gamePage.error.title")}</AlertTitle>
+          <AlertDescription>
+            {isAxiosError(runQuery.error)
+              ? formatErrorMessage(runQuery.error.response?.data, t("gamePage.error.description"))
+              : t("gamePage.error.description")}
+          </AlertDescription>
+        </Alert>
+      );
+    }
+
+    if (!runState) {
+      return (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("gamePage.loading.title")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-muted-foreground">{t("gamePage.loading.description")}</p>
+          </CardContent>
+        </Card>
+      );
+    }
+
     return (
-      <CombatStage dungeon={dungeon} onRegenerate={handleRegenerate} onManualGenerate={handleManualGenerate} />
+      <CombatStage
+        dungeon={dungeon}
+        run={runState}
+        onRegenerate={handleRegenerate}
+        onManualGenerate={handleManualGenerate}
+      />
     );
   };
 
@@ -192,218 +247,340 @@ export default function GamePage() {
 // Combat system powered by XState
 // -------------------------------------
 
-const BASE_QUESTION_DAMAGE = 12;
-
 type CombatContext = {
-  dungeon: DungeonData;
-  enemyIndex: number;
-  questionIndex: number;
-  playerHp: number;
-  playerMaxHp: number;
-  enemyHp: number;
-  enemyMaxHp: number;
-  pendingXp: number;
-  accumulatedXp: number;
+  dungeon?: DungeonData;
+  run?: DungeonRunState | null;
+  lastOutcome?: AnswerQuestionOutcome | null;
 };
 
 type CombatEvent =
-  | { type: "BOOTSTRAP" }
-  | { type: "ANSWER"; correct: boolean }
+  | { type: "SET_DATA"; dungeon?: DungeonData; run?: DungeonRunState | null }
+  | { type: "ANSWER_RESOLVED"; outcome: AnswerQuestionOutcome; run: DungeonRunState }
   | { type: "CONTINUE" };
 
-const computeEnemyHp = (enemy?: DungeonEnemy) => {
-  if (!enemy) return 0;
-  return Math.max(40, (enemy.questions?.length ?? 1) * BASE_QUESTION_DAMAGE);
+const getActiveEncounter = (run?: DungeonRunState | null) =>
+  run?.encounters.find((encounter) => encounter.state === "in_progress") ?? null;
+
+const getEnemyByEncounter = (dungeon?: DungeonData, encounter?: DungeonRunEncounter | null) => {
+  if (!dungeon || !encounter) return undefined;
+  return dungeon.enemies.find((enemy) => enemy.id === encounter.dungeonEnemyId);
 };
 
-const getCurrentEnemy = (ctx: CombatContext) => ctx.dungeon.enemies[ctx.enemyIndex];
+const getQuestionForEncounter = (
+  enemy?: DungeonEnemy,
+  encounter?: DungeonRunEncounter | null,
+) => {
+  if (!enemy || !encounter) return { question: undefined, questionIndex: 0 };
+  const total = enemy.questions.length;
+  if (!total) return { question: undefined, questionIndex: 0 };
+  const answered = encounter.correctCount + encounter.wrongCount;
+  const index = answered % total;
+  return {
+    question: enemy.questions[index],
+    questionIndex: index,
+  };
+};
 
-const getEnemyDamage = (enemy?: DungeonEnemy) => Math.max(1, enemy?.damageOnFail ?? 1);
-
-const createCombatMachine = (dungeon: DungeonData) => {
-  const firstEnemy = dungeon.enemies[0];
-  const firstEnemyHp = computeEnemyHp(firstEnemy);
-
-  return setup({
+const createCombatMachine = () =>
+  setup({
     types: {
       context: {} as CombatContext,
       events: {} as CombatEvent,
     },
     guards: {
-      hasEnemies: ({ context }) => context.dungeon.enemies.length > 0,
-      enemyDefeated: ({ context }) => context.enemyHp <= 0,
-      playerDefeated: ({ context }) => context.playerHp <= 0,
-      isLastEnemy: ({ context }) =>
-        context.enemyIndex >= context.dungeon.enemies.length - 1,
-      isAnswerCorrect: ({ event }) => event.type === "ANSWER" && event.correct,
+      eventRunWon: ({ event }) => event.type === "SET_DATA" && event.run?.status === "won",
+      eventRunLost: ({ event }) => event.type === "SET_DATA" && event.run?.status === "lost",
+      eventHasRun: ({ event }) => event.type === "SET_DATA" && Boolean(event.run),
+      runWon: ({ context }) => context.run?.status === "won",
+      enemyDefeated: ({ context }) => context.lastOutcome?.enemyState === "defeated",
+      playerDefeated: ({ context }) => context.lastOutcome?.enemyState === "player_defeated",
+      isCorrectAnswer: ({ context }) => context.lastOutcome?.isCorrect ?? false,
     },
     actions: {
-      resetPlayer: assign(({ context }) => ({ playerHp: context.playerMaxHp })),
-      resetEnemy: assign(({ context }) => {
-        const enemy = getCurrentEnemy(context);
-        const enemyMaxHp = computeEnemyHp(enemy);
+      assignData: assign(({ context, event }) => {
+        if (event.type !== "SET_DATA") return context;
         return {
-          enemyHp: enemyMaxHp,
-          enemyMaxHp,
-          questionIndex: 0,
-          pendingXp: 0,
+          ...context,
+          dungeon: event.dungeon ?? context.dungeon,
+          run: event.run ?? context.run,
         };
       }),
-      applyEnemyDamage: assign(({ context }) => ({
-        enemyHp: Math.max(0, context.enemyHp - BASE_QUESTION_DAMAGE),
-      })),
-      damagePlayer: assign(({ context }) => ({
-        playerHp: Math.max(0, context.playerHp - getEnemyDamage(getCurrentEnemy(context))),
-      })),
-      advanceQuestion: assign(({ context }) => {
-        const enemy = getCurrentEnemy(context);
-        const total = enemy?.questions?.length ?? 1;
-        return { questionIndex: (context.questionIndex + 1) % total };
+      assignOutcome: assign(({ context, event }) => {
+        if (event.type !== "ANSWER_RESOLVED") return context;
+        return { ...context, run: event.run, lastOutcome: event.outcome };
       }),
-      captureEnemyReward: assign(({ context }) => ({
-        pendingXp: getCurrentEnemy(context)?.xpReward ?? 0,
-        accumulatedXp:
-          context.accumulatedXp + (getCurrentEnemy(context)?.xpReward ?? 0),
-      })),
-      advanceEnemy: assign(({ context }) => {
-        const nextIndex = context.enemyIndex + 1;
-        const nextEnemy = context.dungeon.enemies[nextIndex];
-        const enemyMaxHp = computeEnemyHp(nextEnemy);
-        return {
-          enemyIndex: nextIndex,
-          questionIndex: 0,
-          enemyHp: enemyMaxHp,
-          enemyMaxHp,
-          pendingXp: 0,
-        };
-      }),
+      clearOutcome: assign(({ context }) => ({ ...context, lastOutcome: null })),
     },
   }).createMachine({
     id: "dungeonCombat",
-    initial: "idle",
+    initial: "loading",
     context: {
-      dungeon,
-      enemyIndex: 0,
-      questionIndex: 0,
-      playerHp: dungeon.maxHp,
-      playerMaxHp: dungeon.maxHp,
-      enemyHp: firstEnemyHp,
-      enemyMaxHp: firstEnemyHp,
-      pendingXp: 0,
-      accumulatedXp: 0,
+      dungeon: undefined,
+      run: undefined,
+      lastOutcome: null,
+    },
+    on: {
+      SET_DATA: [
+        { guard: "eventRunWon", target: "#dungeonCombat.completed", actions: "assignData" },
+        { guard: "eventRunLost", target: "#dungeonCombat.defeat", actions: "assignData" },
+        { guard: "eventHasRun", target: "#dungeonCombat.question", actions: ["assignData", "clearOutcome"] },
+        { actions: "assignData" },
+      ],
     },
     states: {
-      idle: {
-        on: {
-          BOOTSTRAP: [
-            {
-              guard: "hasEnemies",
-              target: "enemyIntro",
-              actions: ["resetPlayer", "resetEnemy"],
-            },
-            { target: "completed" },
-          ],
-        },
-      },
-      enemyIntro: {
-        after: { 600: "question" },
-      },
+      loading: {},
       question: {
         on: {
-          ANSWER: [
-            { guard: "isAnswerCorrect", target: "counterAttack" },
-            { target: "enemyAttack" },
+          ANSWER_RESOLVED: [
+            {
+              guard: "isCorrectAnswer",
+              target: "counterAttack",
+              actions: "assignOutcome",
+            },
+            {
+              target: "enemyAttack",
+              actions: "assignOutcome",
+            },
           ],
+          SET_DATA: {
+            actions: "assignData",
+          },
         },
       },
       counterAttack: {
-        entry: "applyEnemyDamage",
         after: {
-          900: [
-            { guard: "enemyDefeated", target: "victory" },
-            { target: "question", actions: "advanceQuestion" },
-          ],
+          900: [{ guard: "enemyDefeated", target: "victory" }, { target: "question", actions: "clearOutcome" }],
         },
       },
       enemyAttack: {
-        entry: "damagePlayer",
         after: {
           900: [
             { guard: "playerDefeated", target: "defeat" },
-            { target: "question", actions: "advanceQuestion" },
+            { target: "question", actions: "clearOutcome" },
           ],
         },
       },
       victory: {
-        entry: "captureEnemyReward",
         on: {
           CONTINUE: [
-            { guard: "isLastEnemy", target: "completed" },
-            { target: "enemyIntro", actions: "advanceEnemy" },
+            { guard: "runWon", target: "#dungeonCombat.completed", actions: "clearOutcome" },
+            { target: "#dungeonCombat.question", actions: "clearOutcome" },
           ],
+          SET_DATA: {
+            actions: "assignData",
+          },
         },
       },
-      defeat: {
-        type: "final",
-      },
-      completed: {
-        type: "final",
-      },
+      defeat: {},
+      completed: {},
     },
   });
-};
 
 const CombatStage = ({
   dungeon,
+  run,
   onRegenerate,
   onManualGenerate,
 }: {
   dungeon: DungeonData;
+  run: DungeonRunState;
   onRegenerate: () => void;
   onManualGenerate: () => void;
 }) => {
   const { t } = useTranslation();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [pendingWrongAnswer, setPendingWrongAnswer] = useState<{ explanation?: string } | null>(null);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
+  const [questionDialogDismissed, setQuestionDialogDismissed] = useState(false);
+  const [lastQuestionSnapshot, setLastQuestionSnapshot] = useState<DungeonQuestion | null>(null);
+  const [questionModalDelayActive, setQuestionModalDelayActive] = useState(false);
+  const questionDelayTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const combatMachine = useMemo(() => createCombatMachine(dungeon), [dungeon]);
+  const combatMachine = useMemo(() => createCombatMachine(), []);
   const [state, send] = useMachine(combatMachine);
 
+  const clearQuestionModalDelay = useCallback(() => {
+    if (questionDelayTimeoutRef.current) {
+      clearTimeout(questionDelayTimeoutRef.current);
+      questionDelayTimeoutRef.current = null;
+    }
+    setQuestionModalDelayActive(false);
+  }, []);
+
+  const startQuestionModalDelay = useCallback(() => {
+    clearQuestionModalDelay();
+    setQuestionModalDelayActive(true);
+    questionDelayTimeoutRef.current = setTimeout(() => {
+      setQuestionModalDelayActive(false);
+      questionDelayTimeoutRef.current = null;
+    }, QUESTION_MODAL_DELAY_MS);
+  }, [clearQuestionModalDelay]);
+
   useEffect(() => {
-    send({ type: "BOOTSTRAP" });
-  }, [send]);
+    send({ type: "SET_DATA", dungeon, run });
+  }, [dungeon, run, send]);
 
-  const currentEnemy = getCurrentEnemy(state.context);
-  const questions = currentEnemy?.questions ?? [];
-  const questionIndex = state.context.questionIndex % Math.max(questions.length, 1);
-  const currentQuestion = questions[questionIndex];
+  useEffect(
+    () => () => {
+      clearQuestionModalDelay();
+    },
+    [clearQuestionModalDelay],
+  );
 
-  const isQuestionModalOpen = state.matches("question") || Boolean(pendingWrongAnswer);
-  const isVictoryModalOpen = state.matches("victory") || state.matches("completed");
-  const isDefeatModalOpen = state.matches("defeat");
-  const isFinalBattle = state.matches("completed");
+  const activeEncounter = useMemo(() => getActiveEncounter(run), [run]);
+  const encounterForDisplay = useMemo(() => {
+    if (activeEncounter) return activeEncounter;
+    if (run.status === "lost") {
+      return (
+        run.encounters.find((enc) => enc.state === "player_defeated") ??
+        run.encounters[run.encounters.length - 1]
+      );
+    }
+    if (run.status === "won") {
+      return run.encounters[run.encounters.length - 1];
+    }
+    return null;
+  }, [run, activeEncounter]);
+
+  const currentEnemy = getEnemyByEncounter(dungeon, encounterForDisplay ?? activeEncounter);
+  const defeatedEnemy = useMemo(() => {
+    const defeatedId = state.context.lastOutcome?.enemyId;
+    if (!defeatedId || !dungeon) return undefined;
+    return dungeon.enemies.find((enemy) => enemy.id === defeatedId);
+  }, [dungeon, state.context.lastOutcome]);
+  const victoryEnemy = defeatedEnemy ?? currentEnemy;
+  const { question: currentQuestion } = useMemo(
+    () => getQuestionForEncounter(currentEnemy, activeEncounter),
+    [currentEnemy, activeEncounter],
+  );
+  const modalQuestion = pendingWrongAnswer ? lastQuestionSnapshot ?? currentQuestion : currentQuestion;
+
+  const { enemyHp, enemyMaxHp } = useMemo(() => {
+    if (!currentEnemy || !encounterForDisplay) {
+      return {
+        enemyHp: 0,
+        enemyMaxHp: computeDungeonEnemyHp(currentEnemy?.questions.length ?? 0),
+      };
+    }
+
+    const totalQuestions = currentEnemy.questions.length;
+    const maxHp = computeDungeonEnemyHp(totalQuestions);
+    const taken = encounterForDisplay.correctCount * DUNGEON_COMBAT.questionDamage;
+    return {
+      enemyHp: Math.max(0, maxHp - taken),
+      enemyMaxHp: maxHp,
+    };
+  }, [currentEnemy, encounterForDisplay]);
+
+  const playerHp = run.currentHp;
+  const playerMaxHp = dungeon.maxHp;
+  const isRunInProgress = run.status === "in_progress";
+
+  const submitAnswerMutation = useSubmitDungeonAnswer({
+    onSuccess: (data) => {
+      queryClient.setQueryData(dungeonRunQueryKey, data.state);
+      send({ type: "ANSWER_RESOLVED", outcome: data.outcome, run: data.state });
+      if (!data.outcome.isCorrect) {
+        setPendingWrongAnswer({ explanation: data.outcome.explanation });
+        startQuestionModalDelay();
+      } else {
+        setPendingWrongAnswer(null);
+        startQuestionModalDelay();
+      }
+    },
+    onError: (error) => {
+      setPendingWrongAnswer(null);
+      toast({
+        variant: "destructive",
+        title: t("gamePage.error.title"),
+        description: formatErrorMessage(error.response?.data, t("gamePage.error.description")),
+      });
+      queryClient.invalidateQueries({ queryKey: dungeonRunQueryKey });
+      setSelectedAnswer(null);
+    },
+  });
+
+  const resetRunMutation = useResetDungeonRun({
+    onSuccess: (data) => {
+      queryClient.setQueryData(dungeonRunQueryKey, data);
+      send({ type: "SET_DATA", dungeon, run: data });
+      setPendingWrongAnswer(null);
+      setSelectedAnswer(null);
+    },
+    onError: (error) => {
+      toast({
+        variant: "destructive",
+        title: t("gamePage.error.title"),
+        description: formatErrorMessage(error.response?.data, t("gamePage.error.description")),
+      });
+    },
+  });
+
+  const isQuestionModalOpen =
+    (Boolean(modalQuestion) && state.matches("question")) ||
+    (Boolean(pendingWrongAnswer) && !questionModalDelayActive);
+  const shouldShowQuestionDialog =
+    Boolean(isQuestionModalOpen && modalQuestion) && !questionDialogDismissed && !questionModalDelayActive;
+  const isVictoryModalOpen = state.matches("victory");
+  const isDefeatModalOpen = state.matches("defeat") || (!isRunInProgress && run.status === "lost");
+  const isFinalBattle = state.matches("completed") || run.status === "won";
+  const showQuestionResumeButton =
+    Boolean(modalQuestion) && isQuestionModalOpen && questionDialogDismissed && !questionModalDelayActive;
 
   const handleAnswer = (answer: DungeonQuestion["answers"][number]) => {
-    if (!currentQuestion || selectedAnswer) return;
-    setSelectedAnswer(answer.label);
-
-    if (answer.isCorrect) {
-      send({ type: "ANSWER", correct: true });
-      setTimeout(() => setSelectedAnswer(null), 350);
-    } else {
-      setPendingWrongAnswer({ explanation: currentQuestion.explanation });
+    if (
+      !currentQuestion ||
+      !currentEnemy ||
+      !activeEncounter ||
+      selectedAnswer ||
+      submitAnswerMutation.isPending ||
+      !isRunInProgress
+    ) {
+      return;
     }
+
+    setLastQuestionSnapshot(currentQuestion);
+    setSelectedAnswer(answer.label);
+    submitAnswerMutation.mutate({
+      runId: run.id,
+      encounterId: activeEncounter.id,
+      enemyId: currentEnemy.id,
+      questionId: currentQuestion.id,
+      answerLabel: answer.label,
+    });
   };
 
   const continueAfterWrong = () => {
     setPendingWrongAnswer(null);
-    setSelectedAnswer(null);
-    send({ type: "ANSWER", correct: false });
+    setQuestionDialogDismissed(false);
+    clearQuestionModalDelay();
+    setLastQuestionSnapshot(null);
   };
 
   const continueAfterVictory = () => {
-    if (isFinalBattle) return;
     send({ type: "CONTINUE" });
+  };
+
+  useEffect(() => {
+    if (state.matches("question") && !submitAnswerMutation.isPending) {
+      setSelectedAnswer(null);
+    }
+  }, [state, submitAnswerMutation.isPending]);
+
+  useEffect(() => {
+    if (!isQuestionModalOpen) {
+      setQuestionDialogDismissed(false);
+    }
+  }, [isQuestionModalOpen]);
+
+  useEffect(() => {
+    setQuestionDialogDismissed(false);
+  }, [modalQuestion?.id]);
+
+  const handleQuestionDialogOpenChange = (nextOpen: boolean) => {
+    if (!isQuestionModalOpen) return;
+    setQuestionDialogDismissed(!nextOpen);
   };
 
   return (
@@ -413,51 +590,54 @@ const CombatStage = ({
           <CardTitle>{t("gamePage.dailyDungeon")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
-        <Battlefield
-          enemy={currentEnemy}
-          playerHp={state.context.playerHp}
-          playerMaxHp={state.context.playerMaxHp}
-          enemyHp={state.context.enemyHp}
-          enemyMaxHp={state.context.enemyMaxHp}
-          enemyBeingHit={state.matches("counterAttack")}
-          playerBeingHit={state.matches("enemyAttack")}
-        />
-          <div className="grid gap-4 sm:grid-cols-3">
-            <InfoTile
-              label={t("gamePage.fields.date")}
-              value={new Date(dungeon.forDate).toLocaleDateString()}
-            />
-            <InfoTile
-              label={t("gamePage.fields.enemyCount")}
-              value={`${state.context.enemyIndex + 1}/${dungeon.enemies.length}`}
-            />
-            <InfoTile
-              label={t("gamePage.labels.playerHp")}
-              value={`${state.context.playerHp}/${state.context.playerMaxHp}`}
-            />
-          </div>
+          <Battlefield
+            enemy={currentEnemy}
+            playerHp={playerHp}
+            playerMaxHp={playerMaxHp}
+            enemyHp={enemyHp}
+            enemyMaxHp={enemyMaxHp}
+            enemyBeingHit={state.matches("counterAttack")}
+            playerBeingHit={state.matches("enemyAttack")}
+          />
         </CardContent>
       </Card>
 
+      {showQuestionResumeButton && (
+        <div className="flex justify-center">
+          <Button onClick={() => setQuestionDialogDismissed(false)}>
+            {t("gamePage.actions.continue")}
+          </Button>
+        </div>
+      )}
+
       <QuestionDialog
-        open={Boolean(isQuestionModalOpen && currentQuestion)}
-        question={currentQuestion}
+        open={shouldShowQuestionDialog}
+        question={modalQuestion}
         pendingWrongAnswer={pendingWrongAnswer}
         selectedAnswer={selectedAnswer}
+        isSubmitting={submitAnswerMutation.isPending}
         onAnswer={handleAnswer}
         onContinue={continueAfterWrong}
+        onOpenChange={handleQuestionDialogOpenChange}
       />
 
       <VictoryDialog
         open={isVictoryModalOpen}
-        xp={state.context.pendingXp}
+        xp={state.context.lastOutcome?.xpAwarded ?? 0}
+        xpBonus={state.context.lastOutcome?.firstDefeatBonus ?? false}
         isFinal={isFinalBattle}
-        enemyLabel={currentEnemy ? getEnemyLabel(currentEnemy, t) : ""}
+        enemyLabel={victoryEnemy ? getEnemyLabel(victoryEnemy, t) : ""}
         onContinue={continueAfterVictory}
         onFinish={() => (isFinalBattle ? onRegenerate() : undefined)}
       />
 
-      <DefeatDialog open={isDefeatModalOpen} onRegenerate={onRegenerate} onGenerate={onManualGenerate} />
+      <DefeatDialog
+        open={isDefeatModalOpen}
+        onRegenerate={onRegenerate}
+        onGenerate={onManualGenerate}
+        onReset={resetRunMutation.mutate}
+        isResetting={resetRunMutation.isPending}
+      />
     </div>
   );
 };
@@ -482,57 +662,71 @@ const Battlefield = ({
   const { t } = useTranslation();
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <motion.div
-        className="rounded-xl border bg-white p-6 shadow-sm"
-        animate={playerBeingHit ? { x: [-8, 8, -4, 4, 0] } : { x: 0 }}
-        transition={{ duration: 0.5 }}
-      >
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-sm font-semibold text-primary-700">{t("gamePage.player.name", "You")}</p>
-            <h3 className="text-2xl font-bold text-neutral-900">{t("gamePage.labels.playerHp")}</h3>
-          </div>
-          <PlayerAvatar />
+    <motion.div
+      className="rounded-2xl border bg-neutral-900/95 p-8 text-white shadow-sm"
+      animate={enemyBeingHit ? { x: [8, -8, 4, -4, 0] } : playerBeingHit ? { x: [-8, 8, -4, 4, 0] } : { x: 0 }}
+      transition={{ duration: 1 }}
+    >
+      <div className="flex flex-col items-center gap-6 text-center">
+        <motion.div
+          className="flex h-32 w-32 items-center justify-center rounded-2xl bg-neutral-800"
+          animate={
+            playerBeingHit
+              ? {
+                  scale: [1, 1.25, 1.35, 0.95, 1],
+                  rotate: [0, 2, -2, 1, 0],
+                  y: [0, -10, 4, -2, 0],
+                  filter: ["brightness(1)", "brightness(1.3)", "brightness(1.1)", "brightness(1)"],
+                }
+              : enemyBeingHit
+                ? { scale: [1, 0.92, 1.02, 1], y: [0, 8, -4, 0] }
+                : { scale: 1, y: 0, rotate: 0 }
+          }
+          transition={
+            playerBeingHit
+              ? { duration: 0.9, times: [0, 0.35, 0.6, 0.8, 1], ease: "easeOut" }
+              : enemyBeingHit
+                ? { duration: 0.5, times: [0, 0.45, 0.75, 1], ease: "easeOut" }
+                : { duration: 0.3, ease: "easeOut" }
+          }
+        >
+          <EnemyAvatar variant={enemy?.kind} />
+        </motion.div>
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-wide text-neutral-400">
+            {enemy?.kind === "boss" ? t("gamePage.labels.boss") : t("gamePage.labels.mob")}
+          </p>
+          <h3 className="text-3xl font-bold text-white">{enemy?.courseTitle ?? enemy?.courseId}</h3>
+          <p className="mt-2 text-sm text-neutral-300">
+            {t("gamePage.labels.xp", { xp: enemy?.xpReward ?? 0 })} ·{" "}
+            {t("gamePage.labels.damage", { damage: enemy?.damageOnFail ?? 1 })}
+          </p>
         </div>
-        <div className="mt-4 flex items-center gap-4 text-sm text-muted-foreground">
-          <SwordIcon />
-          <ShieldIcon />
+        <div className="w-full">
+          <HealthBar variant="dark" label={t("gamePage.labels.enemyHp")} current={enemyHp} max={enemyMaxHp} />
         </div>
-        <div className="mt-4">
-          <HealthBar
-            label={t("gamePage.labels.playerHp")}
-            current={playerHp}
-            max={playerMaxHp}
+        <DamageIndicator
+          visible={enemyBeingHit}
+          amount={DUNGEON_COMBAT.questionDamage}
+          variant="enemy"
+        />
+      </div>
+      <div className="mt-8 w-full rounded-xl bg-white/5 p-5">
+        <HealthBar
+          variant="danger"
+          label={t("gamePage.labels.playerHp")}
+          current={playerHp}
+          max={playerMaxHp}
+        />
+        <div className="mt-2 flex justify-center">
+          <DamageIndicator
+            visible={playerBeingHit}
+            amount={Math.max(1, enemy?.damageOnFail ?? 1)}
+            variant="player"
           />
         </div>
-        <DamageIndicator visible={playerBeingHit} amount={getEnemyDamage(enemy)} variant="player" />
-      </motion.div>
-
-      <motion.div
-        className="rounded-xl border bg-neutral-900/95 p-6 text-white shadow-sm"
-        animate={enemyBeingHit ? { x: [8, -8, 4, -4, 0] } : { x: 0 }}
-        transition={{ duration: 0.5 }}
-      >
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-wide text-neutral-400">
-              {enemy?.kind === "boss" ? t("gamePage.labels.boss") : t("gamePage.labels.mob")}
-            </p>
-            <h3 className="text-2xl font-bold text-white">{enemy?.courseTitle ?? enemy?.courseId}</h3>
-          </div>
-          <EnemyAvatar variant={enemy?.kind} />
-        </div>
-        <div className="mt-4 flex flex-wrap gap-3 text-sm text-neutral-300">
-          <span>{t("gamePage.labels.xp", { xp: enemy?.xpReward ?? 0 })}</span>
-          <span>· {t("gamePage.labels.damage", { damage: enemy?.damageOnFail ?? 1 })}</span>
-        </div>
-        <div className="mt-4">
-          <HealthBar dark label={t("gamePage.labels.enemyHp")} current={enemyHp} max={enemyMaxHp} />
-        </div>
-        <DamageIndicator visible={enemyBeingHit} amount={BASE_QUESTION_DAMAGE} variant="enemy" />
-      </motion.div>
-    </div>
+      </div>
+    </motion.div>
   );
 };
 
@@ -541,45 +735,53 @@ const QuestionDialog = ({
   question,
   pendingWrongAnswer,
   selectedAnswer,
+  isSubmitting,
   onAnswer,
   onContinue,
+  onOpenChange,
 }: {
   open: boolean;
   question?: DungeonQuestion;
   pendingWrongAnswer: { explanation?: string } | null;
   selectedAnswer: string | null;
+  isSubmitting: boolean;
   onAnswer: (answer: DungeonQuestion["answers"][number]) => void;
   onContinue: () => void;
+  onOpenChange: (open: boolean) => void;
 }) => {
   const { t } = useTranslation();
   if (!question) return null;
   const showExplanation = Boolean(pendingWrongAnswer);
+  const disableAnswers = isSubmitting || Boolean(selectedAnswer) || showExplanation;
 
   return (
-    <Dialog open={open} onOpenChange={() => {}}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t("gamePage.modals.question.title")}</DialogTitle>
           <DialogDescription>{question.question}</DialogDescription>
         </DialogHeader>
         <div className="mt-4 space-y-3">
-          {question.answers.map((answer) => (
-            <button
-              key={answer.label}
-              className={cn(
-                "w-full rounded-lg border px-4 py-3 text-left transition",
-                selectedAnswer === answer.label &&
-                  (answer.isCorrect ? "border-emerald-500 bg-emerald-50" : "border-red-400 bg-red-50"),
-                !selectedAnswer && !showExplanation && "hover:border-primary-400",
-                "disabled:cursor-not-allowed"
-              )}
-              disabled={Boolean(selectedAnswer) || showExplanation}
-              onClick={() => onAnswer(answer)}
-            >
-              <span className="mr-2 font-semibold">{answer.label}.</span>
-              {answer.content}
-            </button>
-          ))}
+          {question.answers.map((answer) => {
+            const isSelected = selectedAnswer === answer.label;
+            return (
+              <button
+                key={answer.label}
+                className={cn(
+                  "w-full rounded-lg border px-4 py-3 text-left transition",
+                  isSelected &&
+                    (answer.isCorrect ? "border-emerald-500 bg-emerald-50" : "border-red-400 bg-red-50"),
+                  !selectedAnswer && !showExplanation && "hover:border-primary-400",
+                  disableAnswers && "disabled:cursor-not-allowed opacity-70",
+                )}
+                disabled={disableAnswers}
+                onClick={() => onAnswer(answer)}
+              >
+                <span className="mr-2 font-semibold">{answer.label}.</span>
+                {answer.content}
+              </button>
+            );
+          })}
         </div>
         {showExplanation && (
           <div className="mt-4 rounded-lg border border-dashed border-orange-300 bg-orange-50 p-4 text-sm text-orange-900">
@@ -600,6 +802,7 @@ const QuestionDialog = ({
 const VictoryDialog = ({
   open,
   xp,
+  xpBonus,
   isFinal,
   enemyLabel,
   onContinue,
@@ -607,6 +810,7 @@ const VictoryDialog = ({
 }: {
   open: boolean;
   xp: number;
+  xpBonus?: boolean;
   isFinal: boolean;
   enemyLabel: string;
   onContinue: () => void;
@@ -628,6 +832,9 @@ const VictoryDialog = ({
           </p>
           <div className="flex items-center gap-2 text-lg font-semibold text-primary-700">
             <Badge variant="secondary">{t("gamePage.labels.xp", { xp })}</Badge>
+            {xpBonus ? (
+              <Badge variant="outline">{t("gamePage.modals.victory.firstDefeatBonus")}</Badge>
+            ) : null}
           </div>
           {isFinal ? (
             <Button onClick={() => onFinish?.()}>{t("gamePage.actions.regenerate")}</Button>
@@ -644,10 +851,14 @@ const DefeatDialog = ({
   open,
   onRegenerate,
   onGenerate,
+  onReset,
+  isResetting,
 }: {
   open: boolean;
   onRegenerate: () => void;
   onGenerate: () => void;
+  onReset: () => void;
+  isResetting: boolean;
 }) => {
   const { t } = useTranslation();
   return (
@@ -658,6 +869,9 @@ const DefeatDialog = ({
           <DialogDescription>{t("gamePage.modals.defeat.description")}</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-2">
+          <Button onClick={onReset} disabled={isResetting}>
+            {isResetting ? t("gamePage.actions.resetting") : t("gamePage.actions.retry")}
+          </Button>
           <Button onClick={onRegenerate}>{t("gamePage.actions.regenerate")}</Button>
           <Button variant="secondary" onClick={onGenerate}>
             {t("gamePage.actions.generate")}
@@ -668,38 +882,52 @@ const DefeatDialog = ({
   );
 };
 
-const InfoTile = ({ label, value }: { label: string; value: string }) => (
-  <div className="rounded-lg border bg-white p-4 shadow-sm">
-    <p className="text-sm text-muted-foreground">{label}</p>
-    <p className="text-xl font-semibold text-neutral-900">{value}</p>
-  </div>
-);
-
 const HealthBar = ({
   label,
   current,
   max,
-  dark,
+  variant = "default",
 }: {
   label: string;
   current: number;
   max: number;
-  dark?: boolean;
+  variant?: "default" | "dark" | "danger";
 }) => {
   const percent = max <= 0 ? 0 : Math.max(0, Math.min(100, Math.round((current / max) * 100)));
+  const variantClasses = {
+    default: {
+      label: "text-muted-foreground",
+      track: "bg-neutral-200",
+      fill: "bg-primary-600",
+      value: "text-muted-foreground",
+      height: "h-3",
+    },
+    dark: {
+      label: "text-neutral-200",
+      track: "bg-neutral-800",
+      fill: "bg-emerald-400",
+      value: "text-neutral-300",
+      height: "h-3",
+    },
+    danger: {
+      label: "text-red-200",
+      track: "bg-red-900/40",
+      fill: "bg-red-500",
+      value: "text-red-100",
+      height: "h-4",
+    },
+  } as const;
+  const classes = variantClasses[variant];
   return (
     <div>
-      <p className={cn("text-sm", dark ? "text-neutral-200" : "text-muted-foreground")}>{label}</p>
-      <div className={cn("mt-1 h-3 rounded-full", dark ? "bg-neutral-800" : "bg-neutral-200")}>
+      <p className={cn("text-sm", classes.label)}>{label}</p>
+      <div className={cn("mt-1 rounded-full", classes.track, classes.height)}>
         <div
-          className={cn(
-            "h-3 rounded-full transition-[width] duration-500",
-            dark ? "bg-emerald-400" : "bg-primary-600",
-          )}
+          className={cn("rounded-full transition-[width] duration-500", classes.fill, classes.height)}
           style={{ width: `${percent}%` }}
         />
       </div>
-      <p className={cn("mt-1 text-xs", dark ? "text-neutral-300" : "text-muted-foreground")}>
+      <p className={cn("mt-1 text-xs", classes.value)}>
         {current}/{max}
       </p>
     </div>
@@ -743,30 +971,10 @@ const EnemyAvatar = ({ variant }: { variant?: DungeonEnemy["kind"] }) => (
   </svg>
 );
 
-const PlayerAvatar = () => (
-  <svg width="80" height="80" viewBox="0 0 80 80">
-    <circle cx="40" cy="35" r="22" fill="#22c55e" />
-    <rect x="34" y="50" width="12" height="25" fill="#0f172a" />
-    <circle cx="33" cy="32" r="4" fill="white" />
-    <circle cx="47" cy="32" r="4" fill="white" />
-  </svg>
-);
-
-const SwordIcon = () => (
-  <svg width="32" height="32" viewBox="0 0 32 32">
-    <path d="M4 28 L12 20" stroke="#111" strokeWidth="2" />
-    <path d="M12 20 L28 4" stroke="#c026d3" strokeWidth="4" strokeLinecap="round" />
-  </svg>
-);
-
-const ShieldIcon = () => (
-  <svg width="32" height="32" viewBox="0 0 32 32">
-    <path d="M16 4 L26 8 V16 C26 22 21 27 16 28 C11 27 6 22 6 16 V8Z" fill="#38bdf8" />
-  </svg>
-);
-
-const getEnemyLabel = (enemy: DungeonEnemy, t: ReturnType<typeof useTranslation>["t"]) =>
-  t("gamePage.enemyHeading", {
-    position: enemy.position,
-    kind: enemy.kind === "boss" ? t("gamePage.labels.boss") : t("gamePage.labels.mob"),
-  });
+const getEnemyLabel = (enemy: DungeonEnemy | undefined, t: ReturnType<typeof useTranslation>["t"]) =>
+  enemy
+    ? t("gamePage.enemyHeading", {
+        position: enemy.position,
+        kind: enemy.kind === "boss" ? t("gamePage.labels.boss") : t("gamePage.labels.mob"),
+      })
+    : t("gamePage.modals.victory.title");

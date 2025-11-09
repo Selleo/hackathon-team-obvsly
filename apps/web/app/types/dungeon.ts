@@ -32,3 +32,53 @@ export type DungeonData = {
   maxHp: number;
   enemies: DungeonEnemy[];
 };
+
+export type DungeonRunStatus = "in_progress" | "won" | "lost" | "abandoned";
+export type DungeonEncounterState = "pending" | "in_progress" | "defeated" | "player_defeated";
+
+export type DungeonRunEncounter = {
+  id: string;
+  runId: string;
+  dungeonEnemyId: string;
+  order: number;
+  state: DungeonEncounterState;
+  correctCount: number;
+  wrongCount: number;
+  damageTaken: number;
+  startedAt?: string;
+  finishedAt?: string;
+};
+
+export type DungeonRunState = {
+  id: string;
+  dungeonId: string;
+  userId: string;
+  attempt: number;
+  status: DungeonRunStatus;
+  startingHp: number;
+  currentHp: number;
+  startedAt: string;
+  finishedAt?: string;
+  encounters: DungeonRunEncounter[];
+};
+
+export type AnswerQuestionOutcome = {
+  encounterId: string;
+  enemyId: string;
+  questionId: string;
+  isCorrect: boolean;
+  playerHp: number;
+  enemyHp: number;
+  enemyMaxHp: number;
+  runStatus: DungeonRunStatus;
+  enemyState: DungeonEncounterState;
+  explanation?: string;
+  xpAwarded?: number;
+  totalXp?: number;
+  firstDefeatBonus?: boolean;
+};
+
+export type AnswerQuestionResponse = {
+  state: DungeonRunState;
+  outcome: AnswerQuestionOutcome;
+};

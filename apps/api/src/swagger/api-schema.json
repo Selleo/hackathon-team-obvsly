@@ -4597,6 +4597,67 @@
         }
       }
     },
+    "/api/dungeons/run/today": {
+      "get": {
+        "operationId": "DungeonController_getRunForToday",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetRunForTodayResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dungeons/run/reset": {
+      "post": {
+        "operationId": "DungeonController_resetRun",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResetRunResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dungeons/run/answer": {
+      "post": {
+        "operationId": "DungeonController_answerQuestion",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerQuestionBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnswerQuestionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/announcements": {
       "get": {
         "operationId": "AnnouncementsController_getAllAnnouncements",
@@ -16179,6 +16240,638 @@
               "status",
               "maxHp",
               "enemies"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "GetRunForTodayResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "dungeonId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "userId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "attempt": {
+                "type": "number"
+              },
+              "status": {
+                "anyOf": [
+                  {
+                    "const": "in_progress",
+                    "type": "string"
+                  },
+                  {
+                    "const": "won",
+                    "type": "string"
+                  },
+                  {
+                    "const": "lost",
+                    "type": "string"
+                  },
+                  {
+                    "const": "abandoned",
+                    "type": "string"
+                  }
+                ]
+              },
+              "startingHp": {
+                "type": "number"
+              },
+              "currentHp": {
+                "type": "number"
+              },
+              "startedAt": {
+                "type": "string"
+              },
+              "finishedAt": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "encounters": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "runId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "dungeonEnemyId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "order": {
+                      "type": "number"
+                    },
+                    "state": {
+                      "anyOf": [
+                        {
+                          "const": "pending",
+                          "type": "string"
+                        },
+                        {
+                          "const": "in_progress",
+                          "type": "string"
+                        },
+                        {
+                          "const": "defeated",
+                          "type": "string"
+                        },
+                        {
+                          "const": "player_defeated",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "correctCount": {
+                      "type": "number"
+                    },
+                    "wrongCount": {
+                      "type": "number"
+                    },
+                    "damageTaken": {
+                      "type": "number"
+                    },
+                    "startedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "finishedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "runId",
+                    "dungeonEnemyId",
+                    "order",
+                    "state",
+                    "correctCount",
+                    "wrongCount",
+                    "damageTaken"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "dungeonId",
+              "userId",
+              "attempt",
+              "status",
+              "startingHp",
+              "currentHp",
+              "startedAt",
+              "encounters"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "ResetRunResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "dungeonId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "userId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "attempt": {
+                "type": "number"
+              },
+              "status": {
+                "anyOf": [
+                  {
+                    "const": "in_progress",
+                    "type": "string"
+                  },
+                  {
+                    "const": "won",
+                    "type": "string"
+                  },
+                  {
+                    "const": "lost",
+                    "type": "string"
+                  },
+                  {
+                    "const": "abandoned",
+                    "type": "string"
+                  }
+                ]
+              },
+              "startingHp": {
+                "type": "number"
+              },
+              "currentHp": {
+                "type": "number"
+              },
+              "startedAt": {
+                "type": "string"
+              },
+              "finishedAt": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "encounters": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "runId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "dungeonEnemyId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "order": {
+                      "type": "number"
+                    },
+                    "state": {
+                      "anyOf": [
+                        {
+                          "const": "pending",
+                          "type": "string"
+                        },
+                        {
+                          "const": "in_progress",
+                          "type": "string"
+                        },
+                        {
+                          "const": "defeated",
+                          "type": "string"
+                        },
+                        {
+                          "const": "player_defeated",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "correctCount": {
+                      "type": "number"
+                    },
+                    "wrongCount": {
+                      "type": "number"
+                    },
+                    "damageTaken": {
+                      "type": "number"
+                    },
+                    "startedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "finishedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "runId",
+                    "dungeonEnemyId",
+                    "order",
+                    "state",
+                    "correctCount",
+                    "wrongCount",
+                    "damageTaken"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "dungeonId",
+              "userId",
+              "attempt",
+              "status",
+              "startingHp",
+              "currentHp",
+              "startedAt",
+              "encounters"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "AnswerQuestionBody": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "encounterId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "enemyId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "questionId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "answerLabel": {
+            "anyOf": [
+              {
+                "const": "A",
+                "type": "string"
+              },
+              {
+                "const": "B",
+                "type": "string"
+              },
+              {
+                "const": "C",
+                "type": "string"
+              },
+              {
+                "const": "D",
+                "type": "string"
+              }
+            ]
+          },
+          "responseTimeMs": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "runId",
+          "encounterId",
+          "enemyId",
+          "questionId",
+          "answerLabel"
+        ]
+      },
+      "AnswerQuestionResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "dungeonId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "userId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "attempt": {
+                    "type": "number"
+                  },
+                  "status": {
+                    "anyOf": [
+                      {
+                        "const": "in_progress",
+                        "type": "string"
+                      },
+                      {
+                        "const": "won",
+                        "type": "string"
+                      },
+                      {
+                        "const": "lost",
+                        "type": "string"
+                      },
+                      {
+                        "const": "abandoned",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "startingHp": {
+                    "type": "number"
+                  },
+                  "currentHp": {
+                    "type": "number"
+                  },
+                  "startedAt": {
+                    "type": "string"
+                  },
+                  "finishedAt": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "encounters": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "runId": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "dungeonEnemyId": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "order": {
+                          "type": "number"
+                        },
+                        "state": {
+                          "anyOf": [
+                            {
+                              "const": "pending",
+                              "type": "string"
+                            },
+                            {
+                              "const": "in_progress",
+                              "type": "string"
+                            },
+                            {
+                              "const": "defeated",
+                              "type": "string"
+                            },
+                            {
+                              "const": "player_defeated",
+                              "type": "string"
+                            }
+                          ]
+                        },
+                        "correctCount": {
+                          "type": "number"
+                        },
+                        "wrongCount": {
+                          "type": "number"
+                        },
+                        "damageTaken": {
+                          "type": "number"
+                        },
+                        "startedAt": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "finishedAt": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "runId",
+                        "dungeonEnemyId",
+                        "order",
+                        "state",
+                        "correctCount",
+                        "wrongCount",
+                        "damageTaken"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "id",
+                  "dungeonId",
+                  "userId",
+                  "attempt",
+                  "status",
+                  "startingHp",
+                  "currentHp",
+                  "startedAt",
+                  "encounters"
+                ]
+              },
+              "outcome": {
+                "type": "object",
+                "properties": {
+                  "encounterId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "enemyId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "questionId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "isCorrect": {
+                    "type": "boolean"
+                  },
+                  "playerHp": {
+                    "type": "number"
+                  },
+                  "enemyHp": {
+                    "type": "number"
+                  },
+                  "enemyMaxHp": {
+                    "type": "number"
+                  },
+                  "runStatus": {
+                    "anyOf": [
+                      {
+                        "const": "in_progress",
+                        "type": "string"
+                      },
+                      {
+                        "const": "won",
+                        "type": "string"
+                      },
+                      {
+                        "const": "lost",
+                        "type": "string"
+                      },
+                      {
+                        "const": "abandoned",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "enemyState": {
+                    "anyOf": [
+                      {
+                        "const": "pending",
+                        "type": "string"
+                      },
+                      {
+                        "const": "in_progress",
+                        "type": "string"
+                      },
+                      {
+                        "const": "defeated",
+                        "type": "string"
+                      },
+                      {
+                        "const": "player_defeated",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "explanation": {
+                    "type": "string"
+                  },
+                  "xpAwarded": {
+                    "type": "number"
+                  },
+                  "totalXp": {
+                    "type": "number"
+                  },
+                  "firstDefeatBonus": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "encounterId",
+                  "enemyId",
+                  "questionId",
+                  "isCorrect",
+                  "playerHp",
+                  "enemyHp",
+                  "enemyMaxHp",
+                  "runStatus",
+                  "enemyState"
+                ]
+              }
+            },
+            "required": [
+              "state",
+              "outcome"
             ]
           }
         },

@@ -5,7 +5,7 @@ import { ApiClient } from "../api-client";
 import type { AxiosError } from "axios";
 import type { DungeonData } from "~/types/dungeon";
 
-type DungeonError = AxiosError<{ message?: string | string[] }>; 
+export type DungeonError = AxiosError<{ message?: string | string[] }>; 
 
 export const dungeonQueryKey = ["gamification", "dungeon", "today"] as const;
 

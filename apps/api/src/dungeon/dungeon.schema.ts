@@ -2,6 +2,8 @@ import { Type } from "@sinclair/typebox";
 
 import { baseResponse, UUIDSchema } from "src/common";
 
+import type { Static } from "@sinclair/typebox";
+
 const questionOptionSchema = Type.Object({
   label: Type.String(),
   content: Type.String(),
@@ -38,3 +40,86 @@ export const dungeonResponseSchema = baseResponse(
     enemies: Type.Array(enemySchema),
   }),
 );
+
+const encounterStateSchema = Type.Union([
+  Type.Literal("pending"),
+  Type.Literal("in_progress"),
+  Type.Literal("defeated"),
+  Type.Literal("player_defeated"),
+]);
+
+const runStatusSchema = Type.Union([
+  Type.Literal("in_progress"),
+  Type.Literal("won"),
+  Type.Literal("lost"),
+  Type.Literal("abandoned"),
+]);
+
+const nullableString = Type.Union([Type.String(), Type.Null()]);
+
+const dungeonRunEncounterSchema = Type.Object({
+  id: UUIDSchema,
+  runId: UUIDSchema,
+  dungeonEnemyId: UUIDSchema,
+  order: Type.Number(),
+  state: encounterStateSchema,
+  correctCount: Type.Number(),
+  wrongCount: Type.Number(),
+  damageTaken: Type.Number(),
+  startedAt: Type.Optional(nullableString),
+  finishedAt: Type.Optional(nullableString),
+});
+
+const dungeonRunSchema = Type.Object({
+  id: UUIDSchema,
+  dungeonId: UUIDSchema,
+  userId: UUIDSchema,
+  attempt: Type.Number(),
+  status: runStatusSchema,
+  startingHp: Type.Number(),
+  currentHp: Type.Number(),
+  startedAt: Type.String(),
+  finishedAt: Type.Optional(nullableString),
+  encounters: Type.Array(dungeonRunEncounterSchema),
+});
+
+export const dungeonRunResponseSchema = baseResponse(dungeonRunSchema);
+
+export const answerQuestionBodySchema = Type.Object({
+  runId: UUIDSchema,
+  encounterId: UUIDSchema,
+  enemyId: UUIDSchema,
+  questionId: UUIDSchema,
+  answerLabel: Type.Union([
+    Type.Literal("A"),
+    Type.Literal("B"),
+    Type.Literal("C"),
+    Type.Literal("D"),
+  ]),
+  responseTimeMs: Type.Optional(Type.Number()),
+});
+
+const answerQuestionOutcomeSchema = Type.Object({
+  encounterId: UUIDSchema,
+  enemyId: UUIDSchema,
+  questionId: UUIDSchema,
+  isCorrect: Type.Boolean(),
+  playerHp: Type.Number(),
+  enemyHp: Type.Number(),
+  enemyMaxHp: Type.Number(),
+  runStatus: runStatusSchema,
+  enemyState: encounterStateSchema,
+  explanation: Type.Optional(Type.String()),
+  xpAwarded: Type.Optional(Type.Number()),
+  totalXp: Type.Optional(Type.Number()),
+  firstDefeatBonus: Type.Optional(Type.Boolean()),
+});
+
+export const answerQuestionResponseSchema = baseResponse(
+  Type.Object({
+    state: dungeonRunSchema,
+    outcome: answerQuestionOutcomeSchema,
+  }),
+);
+
+export type AnswerQuestionBody = Static<typeof answerQuestionBodySchema>;

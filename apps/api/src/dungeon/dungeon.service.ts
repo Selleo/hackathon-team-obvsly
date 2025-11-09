@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable, InternalServerErrorException, Logger } from "@nestjs/common";
+import { DUNGEON_COMBAT } from "@repo/shared";
 import { startOfDay } from "date-fns";
 
 import { DungeonQuestionFactory } from "./dungeon-question.factory";
@@ -16,7 +17,7 @@ import type { UUIDType } from "src/common";
 
 const REQUIRED_ENEMY_COUNT = 4;
 const MOB_COUNT = 3;
-const QUESTION_COUNT_PER_ENEMY = 10;
+const QUESTION_COUNT_PER_ENEMY = DUNGEON_COMBAT.questionsPerEnemy;
 
 @Injectable()
 export class DungeonService {

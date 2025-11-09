@@ -1828,7 +1828,9 @@
       "generating": "Generating...",
       "regenerate": "Regenerate dungeon",
       "regenerating": "Regenerating...",
-      "continue": "Continue"
+      "continue": "Continue",
+      "retry": "Try again",
+      "resetting": "Resetting..."
     },
     "loading": {
       "title": "Preparing your dungeon",
@@ -1854,7 +1856,8 @@
       "victory": {
         "title": "Enemy defeated!",
         "finalTitle": "Dungeon cleared!",
-        "description": "You gained {{xp}} XP."
+        "description": "You gained {{xp}} XP.",
+        "firstDefeatBonus": "First defeat bonus"
       },
       "defeat": {
         "title": "You were defeated",

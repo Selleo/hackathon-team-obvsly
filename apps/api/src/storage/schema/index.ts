@@ -831,7 +831,6 @@ export const runAnswers = pgTable(
     hpAfter: smallint("hp_after"),
   },
   (t) => ({
-    uniqueQuestionOnce: uniqueIndex("run_answers_unique_q").on(t.encounterId, t.questionId),
     byEncounterIdx: index("run_answers_encounter_idx").on(t.encounterId),
   }),
 );

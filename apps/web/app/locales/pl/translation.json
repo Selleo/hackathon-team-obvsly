@@ -1817,7 +1817,9 @@
       "generating": "Generowanie...",
       "regenerate": "Regeneruj dungeon",
       "regenerating": "Regenerowanie...",
-      "continue": "Kontynuuj"
+      "continue": "Kontynuuj",
+      "retry": "Spróbuj ponownie",
+      "resetting": "Resetowanie..."
     },
     "loading": {
       "title": "Przygotowujemy dungeon",
@@ -1843,7 +1845,8 @@
       "victory": {
         "title": "Przeciwnik pokonany!",
         "finalTitle": "Dungeon ukończony!",
-        "description": "Zdobywasz {{xp}} punktów doświadczenia."
+        "description": "Zdobywasz {{xp}} punktów doświadczenia.",
+        "firstDefeatBonus": "Premia za pierwsze zwycięstwo"
       },
       "defeat": {
         "title": "Zostałeś pokonany",

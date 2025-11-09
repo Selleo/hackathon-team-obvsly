@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { and, asc, eq, inArray, isNotNull, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, or, sql } from "drizzle-orm";
 
 import { DatabasePg, type UUIDType } from "src/common";
 import {
@@ -7,25 +7,46 @@ import {
   courses,
   dailyDungeons,
   dungeonEnemies,
+  dungeonRuns,
   enemyQuestions,
   enemyTemplates,
+  gameProfiles,
   questionOptions,
+  runAnswers,
+  runEncounters,
   studentCourses,
   studentLessonProgress,
   lessons,
+  xpTransactions,
+  userEnemyFirstDefeats,
 } from "src/storage/schema";
 
 import type {
   CourseEnrollmentSummary,
   DungeonEnemyResponse,
   DungeonQuestionResponse,
+  EncounterState,
   EnemyKind,
   EnemyPlan,
   EnemyQuestionInsertPayload,
   GeneratedQuestionOption,
   LessonProgressContext,
   QuestionDifficulty,
+  RunStatus,
 } from "./dungeon.types";
+
+type RunEncounterRecord = {
+  id: UUIDType;
+  runId: UUIDType;
+  dungeonEnemyId: UUIDType;
+  order: number;
+  state: EncounterState;
+  correctCount: number;
+  wrongCount: number;
+  damageTaken: number;
+  startedAt: Date | null;
+  finishedAt: Date | null;
+};
 
 @Injectable()
 export class DungeonRepository {
@@ -388,5 +409,540 @@ export class DungeonRepository {
       ...dungeon,
       enemies: normalizedEnemies,
     };
+  }
+
+  async listDungeonEnemies(
+    dungeonId: UUIDType,
+    dbInstance: DatabasePg = this.db,
+  ): Promise<
+    Array<{
+      id: UUIDType;
+      position: number;
+      kind: EnemyKind;
+      templateId: UUIDType | null;
+      courseId: UUIDType;
+      xpReward: number;
+      damageOnFail: number;
+    }>
+  > {
+    return dbInstance
+      .select({
+        id: dungeonEnemies.id,
+        position: dungeonEnemies.position,
+        kind: sql<EnemyKind>`${dungeonEnemies.kind}`,
+        templateId: dungeonEnemies.templateId,
+        courseId: dungeonEnemies.categoryId,
+        xpReward: dungeonEnemies.xpReward,
+        damageOnFail: dungeonEnemies.damageOnFail,
+      })
+      .from(dungeonEnemies)
+      .where(eq(dungeonEnemies.dungeonId, dungeonId))
+      .orderBy(asc(dungeonEnemies.position));
+  }
+
+  async findDungeonEnemyById(
+    enemyId: UUIDType,
+    dbInstance: DatabasePg = this.db,
+  ): Promise<
+    | {
+        id: UUIDType;
+        dungeonId: UUIDType;
+        position: number;
+        kind: EnemyKind;
+        templateId: UUIDType | null;
+        courseId: UUIDType;
+        xpReward: number;
+        damageOnFail: number;
+      }
+    | null
+  > {
+    const [enemy] = await dbInstance
+      .select({
+        id: dungeonEnemies.id,
+        dungeonId: dungeonEnemies.dungeonId,
+        position: dungeonEnemies.position,
+        kind: sql<EnemyKind>`${dungeonEnemies.kind}`,
+        templateId: dungeonEnemies.templateId,
+        courseId: dungeonEnemies.categoryId,
+        xpReward: dungeonEnemies.xpReward,
+        damageOnFail: dungeonEnemies.damageOnFail,
+      })
+      .from(dungeonEnemies)
+      .where(eq(dungeonEnemies.id, enemyId));
+
+    return enemy ?? null;
+  }
+
+  async findLatestRunForDungeon(dungeonId: UUIDType, dbInstance: DatabasePg = this.db) {
+    const [run] = await dbInstance
+      .select({
+        id: dungeonRuns.id,
+        dungeonId: dungeonRuns.dungeonId,
+        attempt: dungeonRuns.attempt,
+        status: dungeonRuns.status,
+        startingHp: dungeonRuns.startingHp,
+        currentHp: dungeonRuns.currentHp,
+        startedAt: dungeonRuns.startedAt,
+        finishedAt: dungeonRuns.finishedAt,
+      })
+      .from(dungeonRuns)
+      .where(eq(dungeonRuns.dungeonId, dungeonId))
+      .orderBy(desc(dungeonRuns.attempt))
+      .limit(1);
+
+    return run ?? null;
+  }
+
+  async createDungeonRun(
+    dungeonId: UUIDType,
+    attempt: number,
+    startingHp: number,
+    dbInstance: DatabasePg = this.db,
+  ) {
+    const [run] = await dbInstance
+      .insert(dungeonRuns)
+      .values({
+        dungeonId,
+        attempt,
+        status: "in_progress",
+        startingHp,
+        currentHp: startingHp,
+      })
+      .returning({
+        id: dungeonRuns.id,
+        dungeonId: dungeonRuns.dungeonId,
+        attempt: dungeonRuns.attempt,
+        status: dungeonRuns.status,
+        startingHp: dungeonRuns.startingHp,
+        currentHp: dungeonRuns.currentHp,
+        startedAt: dungeonRuns.startedAt,
+        finishedAt: dungeonRuns.finishedAt,
+      });
+
+    return run;
+  }
+
+  async findRunContext(runId: UUIDType, dbInstance: DatabasePg = this.db) {
+    const [run] = await dbInstance
+      .select({
+        id: dungeonRuns.id,
+        dungeonId: dungeonRuns.dungeonId,
+        attempt: dungeonRuns.attempt,
+        status: dungeonRuns.status,
+        startingHp: dungeonRuns.startingHp,
+        currentHp: dungeonRuns.currentHp,
+        startedAt: dungeonRuns.startedAt,
+        finishedAt: dungeonRuns.finishedAt,
+        userId: dailyDungeons.userId,
+        maxHp: dailyDungeons.maxHp,
+        forDate: dailyDungeons.forDate,
+      })
+      .from(dungeonRuns)
+      .innerJoin(dailyDungeons, eq(dailyDungeons.id, dungeonRuns.dungeonId))
+      .where(eq(dungeonRuns.id, runId));
+
+    return run ?? null;
+  }
+
+  async createRunEncounters(
+    runId: UUIDType,
+    enemies: Array<{ id: UUIDType; position: number }>,
+    dbInstance: DatabasePg = this.db,
+  ) {
+    if (!enemies.length) return [];
+
+    const now = new Date();
+    return dbInstance
+      .insert(runEncounters)
+      .values(
+        enemies.map((enemy, index) => ({
+          runId,
+          dungeonEnemyId: enemy.id,
+          order: enemy.position,
+          state: (index === 0 ? "in_progress" : "pending") as EncounterState,
+          startedAt: index === 0 ? now : null,
+        })),
+      )
+      .returning({
+        id: runEncounters.id,
+        dungeonEnemyId: runEncounters.dungeonEnemyId,
+        order: runEncounters.order,
+        state: runEncounters.state,
+      });
+  }
+
+  async getRunState(runId: UUIDType, dbInstance: DatabasePg = this.db) {
+    const [run] = await dbInstance
+      .select({
+        id: dungeonRuns.id,
+        dungeonId: dungeonRuns.dungeonId,
+        attempt: dungeonRuns.attempt,
+        status: dungeonRuns.status,
+        startingHp: dungeonRuns.startingHp,
+        currentHp: dungeonRuns.currentHp,
+        startedAt: dungeonRuns.startedAt,
+        finishedAt: dungeonRuns.finishedAt,
+        userId: dailyDungeons.userId,
+      })
+      .from(dungeonRuns)
+      .innerJoin(dailyDungeons, eq(dailyDungeons.id, dungeonRuns.dungeonId))
+      .where(eq(dungeonRuns.id, runId));
+
+    if (!run) return null;
+
+    const encounters = await dbInstance
+      .select({
+        id: runEncounters.id,
+        runId: runEncounters.runId,
+        dungeonEnemyId: runEncounters.dungeonEnemyId,
+        order: runEncounters.order,
+        state: runEncounters.state,
+        correctCount: runEncounters.correctCount,
+        wrongCount: runEncounters.wrongCount,
+        damageTaken: runEncounters.damageTaken,
+        startedAt: runEncounters.startedAt,
+        finishedAt: runEncounters.finishedAt,
+      })
+      .from(runEncounters)
+      .where(eq(runEncounters.runId, runId))
+      .orderBy(asc(runEncounters.order));
+
+    return {
+      ...run,
+      encounters,
+    };
+  }
+
+  async updateRun(
+    runId: UUIDType,
+    patch: Partial<{
+      status: RunStatus;
+      currentHp: number;
+      finishedAt: Date | null;
+      meta: Record<string, unknown>;
+    }>,
+    dbInstance: DatabasePg = this.db,
+  ) {
+    const [updated] = await dbInstance
+      .update(dungeonRuns)
+      .set(patch)
+      .where(eq(dungeonRuns.id, runId))
+      .returning({
+        id: dungeonRuns.id,
+        status: dungeonRuns.status,
+        currentHp: dungeonRuns.currentHp,
+        finishedAt: dungeonRuns.finishedAt,
+      });
+
+    return updated;
+  }
+
+  async updateEncounter(
+    encounterId: UUIDType,
+    patch: Partial<{
+      state: EncounterState;
+      correctCount: number;
+      wrongCount: number;
+      damageTaken: number;
+      startedAt: Date | null;
+      finishedAt: Date | null;
+    }>,
+    dbInstance: DatabasePg = this.db,
+  ) {
+    const [updated] = await dbInstance
+      .update(runEncounters)
+      .set(patch)
+      .where(eq(runEncounters.id, encounterId))
+      .returning({
+        id: runEncounters.id,
+        runId: runEncounters.runId,
+        dungeonEnemyId: runEncounters.dungeonEnemyId,
+        order: runEncounters.order,
+        state: runEncounters.state,
+        correctCount: runEncounters.correctCount,
+        wrongCount: runEncounters.wrongCount,
+        damageTaken: runEncounters.damageTaken,
+      });
+
+    return updated;
+  }
+
+  async findEncounterById(
+    encounterId: UUIDType,
+    dbInstance: DatabasePg = this.db,
+  ) {
+    const [encounter] = await dbInstance
+      .select({
+        id: runEncounters.id,
+        runId: runEncounters.runId,
+        dungeonEnemyId: runEncounters.dungeonEnemyId,
+        order: runEncounters.order,
+        state: runEncounters.state,
+        correctCount: runEncounters.correctCount,
+        wrongCount: runEncounters.wrongCount,
+        damageTaken: runEncounters.damageTaken,
+        startedAt: runEncounters.startedAt,
+        finishedAt: runEncounters.finishedAt,
+      })
+      .from(runEncounters)
+      .where(eq(runEncounters.id, encounterId));
+
+    return encounter ?? null;
+  }
+
+  async findEncounterByIdForUpdate(
+    encounterId: UUIDType,
+    dbInstance: DatabasePg = this.db,
+  ) {
+    const rows = (await dbInstance.execute(sql`
+      SELECT
+        ${runEncounters.id} AS "id",
+        ${runEncounters.runId} AS "runId",
+        ${runEncounters.dungeonEnemyId} AS "dungeonEnemyId",
+        ${runEncounters.order} AS "order",
+        ${runEncounters.state} AS "state",
+        ${runEncounters.correctCount} AS "correctCount",
+        ${runEncounters.wrongCount} AS "wrongCount",
+        ${runEncounters.damageTaken} AS "damageTaken",
+        ${runEncounters.startedAt} AS "startedAt",
+        ${runEncounters.finishedAt} AS "finishedAt"
+      FROM ${runEncounters}
+      WHERE ${runEncounters.id} = ${encounterId}
+      FOR UPDATE
+    `)) as RunEncounterRecord[] | undefined;
+
+    if (!rows?.length) {
+      return null;
+    }
+
+    const [encounter] = rows;
+    return {
+      id: encounter.id,
+      runId: encounter.runId,
+      dungeonEnemyId: encounter.dungeonEnemyId,
+      order: encounter.order,
+      state: encounter.state,
+      correctCount: encounter.correctCount,
+      wrongCount: encounter.wrongCount,
+      damageTaken: encounter.damageTaken,
+      startedAt: encounter.startedAt,
+      finishedAt: encounter.finishedAt,
+    };
+  }
+
+  async findNextEncounter(
+    runId: UUIDType,
+    currentOrder: number,
+    dbInstance: DatabasePg = this.db,
+  ) {
+    const [encounter] = await dbInstance
+      .select({
+        id: runEncounters.id,
+        runId: runEncounters.runId,
+        dungeonEnemyId: runEncounters.dungeonEnemyId,
+        order: runEncounters.order,
+        state: runEncounters.state,
+      })
+      .from(runEncounters)
+      .where(and(eq(runEncounters.runId, runId), sql`${runEncounters.order} > ${currentOrder}`))
+      .orderBy(asc(runEncounters.order))
+      .limit(1);
+
+    return encounter ?? null;
+  }
+
+  async findActiveEncounter(runId: UUIDType, dbInstance: DatabasePg = this.db) {
+    const [encounter] = await dbInstance
+      .select({
+        id: runEncounters.id,
+        runId: runEncounters.runId,
+        dungeonEnemyId: runEncounters.dungeonEnemyId,
+        order: runEncounters.order,
+        state: runEncounters.state,
+        correctCount: runEncounters.correctCount,
+        wrongCount: runEncounters.wrongCount,
+      })
+      .from(runEncounters)
+      .where(and(eq(runEncounters.runId, runId), eq(runEncounters.state, "in_progress")))
+      .orderBy(asc(runEncounters.order))
+      .limit(1);
+
+    return encounter ?? null;
+  }
+
+  async insertRunAnswer(
+    payload: {
+      encounterId: UUIDType;
+      questionId: UUIDType;
+      chosenOptionId: UUIDType;
+      isCorrect: boolean;
+      responseTimeMs?: number | null;
+      hpBefore?: number | null;
+      hpAfter?: number | null;
+    },
+    dbInstance: DatabasePg = this.db,
+  ) {
+    await dbInstance.insert(runAnswers).values(payload);
+  }
+
+  async hasEncounterAnswerForQuestion(
+    encounterId: UUIDType,
+    questionId: UUIDType,
+    dbInstance: DatabasePg = this.db,
+  ): Promise<boolean> {
+    const [answer] = await dbInstance
+      .select({ id: runAnswers.id })
+      .from(runAnswers)
+      .where(and(eq(runAnswers.encounterId, encounterId), eq(runAnswers.questionId, questionId)))
+      .limit(1);
+
+    return Boolean(answer);
+  }
+
+  async listEnemyQuestionIds(
+    enemyId: UUIDType,
+    dbInstance: DatabasePg = this.db,
+  ): Promise<UUIDType[]> {
+    const rows = await dbInstance
+      .select({ id: enemyQuestions.id })
+      .from(enemyQuestions)
+      .where(eq(enemyQuestions.dungeonEnemyId, enemyId))
+      .orderBy(asc(enemyQuestions.createdAt));
+
+    return rows.map((row) => row.id);
+  }
+
+  async findEnemyQuestion(questionId: UUIDType, dbInstance: DatabasePg = this.db) {
+    const [question] = await dbInstance
+      .select({
+        id: enemyQuestions.id,
+        dungeonEnemyId: enemyQuestions.dungeonEnemyId,
+        explanation: enemyQuestions.explanation,
+        lmsRef: sql<Record<string, UUIDType> | null>`${enemyQuestions.lmsRef}`,
+      })
+      .from(enemyQuestions)
+      .where(eq(enemyQuestions.id, questionId));
+
+    return question ?? null;
+  }
+
+  async findQuestionOptionByLabel(
+    questionId: UUIDType,
+    label: string,
+    dbInstance: DatabasePg = this.db,
+  ) {
+    const [option] = await dbInstance
+      .select({
+        id: questionOptions.id,
+        questionId: questionOptions.questionId,
+        label: questionOptions.label,
+        isCorrect: questionOptions.isCorrect,
+      })
+      .from(questionOptions)
+      .where(and(eq(questionOptions.questionId, questionId), eq(questionOptions.label, label)));
+
+    return option ?? null;
+  }
+
+  async ensureGameProfile(userId: UUIDType, dbInstance: DatabasePg = this.db) {
+    const [existing] = await dbInstance
+      .select({
+        id: gameProfiles.id,
+        userId: gameProfiles.userId,
+        xp: gameProfiles.xp,
+        gold: gameProfiles.gold,
+        level: gameProfiles.level,
+      })
+      .from(gameProfiles)
+      .where(eq(gameProfiles.userId, userId));
+
+    if (existing) return existing;
+
+    const [created] = await dbInstance
+      .insert(gameProfiles)
+      .values({
+        userId,
+        xp: 0,
+        gold: 0,
+        level: 1,
+      })
+      .returning({
+        id: gameProfiles.id,
+        userId: gameProfiles.userId,
+        xp: gameProfiles.xp,
+        gold: gameProfiles.gold,
+        level: gameProfiles.level,
+      });
+
+    return created;
+  }
+
+  async getGameProfile(userId: UUIDType, dbInstance: DatabasePg = this.db) {
+    const [profile] = await dbInstance
+      .select({
+        id: gameProfiles.id,
+        userId: gameProfiles.userId,
+        xp: gameProfiles.xp,
+        gold: gameProfiles.gold,
+        level: gameProfiles.level,
+      })
+      .from(gameProfiles)
+      .where(eq(gameProfiles.userId, userId));
+
+    return profile ?? null;
+  }
+
+  async addXpTransaction(
+    payload: {
+      userId: UUIDType;
+      amount: number;
+      source: "quest" | "first_defeat" | "admin" | "other";
+      enemyTemplateId?: UUIDType | null;
+      dungeonRunId?: UUIDType | null;
+      meta?: Record<string, unknown>;
+    },
+    dbInstance: DatabasePg = this.db,
+  ) {
+    await dbInstance
+      .update(gameProfiles)
+      .set({ xp: sql`${gameProfiles.xp} + ${payload.amount}` })
+      .where(eq(gameProfiles.userId, payload.userId));
+
+    const [transaction] = await dbInstance
+      .insert(xpTransactions)
+      .values({
+        userId: payload.userId,
+        amount: payload.amount,
+        source: payload.source,
+        enemyTemplateId: payload.enemyTemplateId,
+        dungeonRunId: payload.dungeonRunId,
+        meta: payload.meta,
+      })
+      .returning({
+        id: xpTransactions.id,
+        amount: xpTransactions.amount,
+        source: xpTransactions.source,
+      });
+
+    return transaction;
+  }
+
+  async recordFirstDefeat(
+    payload: { userId: UUIDType; enemyTemplateId: UUIDType; dungeonRunId: UUIDType },
+    dbInstance: DatabasePg = this.db,
+  ) {
+    const [record] = await dbInstance
+      .insert(userEnemyFirstDefeats)
+      .values({
+        userId: payload.userId,
+        enemyTemplateId: payload.enemyTemplateId,
+        dungeonRunId: payload.dungeonRunId,
+      })
+      .onConflictDoNothing()
+      .returning({
+        id: userEnemyFirstDefeats.id,
+      });
+
+    return record ?? null;
   }
 }
