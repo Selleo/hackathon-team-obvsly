@@ -46,7 +46,7 @@ export const QuestionDialog = ({
   const CONTENT_WIDTH = 430;
   const CONTENT_HEIGHT = 570;
   const COLLAPSED_OFFSET = SCROLL_SIZE - VISIBLE_TAB;
-  const OPEN_OFFSET = Math.max(0, SCROLL_SIZE - 900);
+  const OPEN_OFFSET = Math.max(0, SCROLL_SIZE - 800);
 
   if (!hasQuestion && !showExplanation) return null;
 
@@ -81,28 +81,35 @@ export const QuestionDialog = ({
             style={{ width: CONTENT_WIDTH, height: CONTENT_HEIGHT }}
           >
             <div>
-              <p className="text-2xl font-serif">{questionText}</p>
+              <p
+                className="text-2xl font-serif text-white"
+                style={{ textShadow: "0 2px 6px rgba(0,0,0,0.8)" }}
+              >
+                {questionText}
+              </p>
             </div>
             <div className="flex-1 space-y-3 overflow-y-auto pr-1">
               {answers.length > 0 ? (
                 answers.map((answer) => {
                   const isSelected = selectedAnswer === answer.label;
+                  const correctColors = "border-[#4bb543] bg-[#1b3c1c]";
+                  const wrongColors = "border-[#c0392b] bg-[#3f1b16]";
                   return (
-                <button
-                  key={answer.label}
-                  className={cn(
-                    "w-full rounded-xl border border-white/40 bg-black/40 px-4 py-3 text-left text-white transition",
-                    isSelected &&
-                      (answer.isCorrect ? "border-emerald-500 bg-emerald-700/60" : "border-red-500 bg-red-700/60"),
-                    !selectedAnswer && !showExplanation && "hover:border-white/60 hover:bg-black/30",
-                    disableAnswers && "opacity-70 disabled:cursor-not-allowed",
-                  )}
-                  disabled={disableAnswers}
-                  onClick={() => onAnswer(answer)}
-                >
-                  <span className="mr-2 font-semibold">{answer.label}.</span>
-                  {answer.content}
-                </button>
+                    <button
+                      key={answer.label}
+                      className={cn(
+                        "w-full rounded-lg border-2 border-[#4a3219] bg-[#201409]/90 px-4 py-3 text-left text-white transition-colors duration-300",
+                        !disableAnswers && "hover:bg-[#2a1a0c] hover:border-[#614021]",
+                        isSelected && (answer.isCorrect ? correctColors : wrongColors),
+                        disableAnswers && "cursor-not-allowed opacity-80",
+                      )}
+                      style={{ boxShadow: "0 8px 20px rgba(0,0,0,0.35)" }}
+                      disabled={disableAnswers}
+                      onClick={() => onAnswer(answer)}
+                    >
+                      <span className="mr-2 font-semibold text-white/90">{answer.label}.</span>
+                      {answer.content}
+                    </button>
                   );
                 })
               ) : (
@@ -112,12 +119,15 @@ export const QuestionDialog = ({
               )}
             </div>
             {showExplanation && (
-              <div className="rounded-2xl border border-dashed border-orange-400 bg-orange-50/90 p-4 text-sm text-orange-900">
+              <div className="rounded-2xl border-2 border-[#8a4a15] bg-[#2b1607]/90 p-4 text-sm text-[#f9d7a5] shadow-lg">
                 <p className="font-semibold">{t("gamePage.modals.question.explanation")}</p>
                 <p className="mt-2">
                   {pendingWrongAnswer?.explanation || t("gamePage.modals.question.noExplanation")}
                 </p>
-                <Button className="mt-4" onClick={onContinue}>
+                <Button
+                  className="mt-4 w-full rounded-lg border-2 border-[#4a3219] bg-[#201409] px-4 py-3 text-white hover:bg-[#2a1a0c] hover:border-[#614021]"
+                  onClick={onContinue}
+                >
                   {t("gamePage.actions.continue")}
                 </Button>
               </div>

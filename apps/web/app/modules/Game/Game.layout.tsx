@@ -84,9 +84,10 @@ export default function GameLayout() {
             className={cn(
               "rounded-2xl px-5 py-4 text-left text-lg text-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
               isActive
-                ? "bg-black/50 shadow-[0_12px_30px_rgba(0,0,0,0.35)] ring-1 ring-white/40"
+                ? "border-2 border-[#4a3219] bg-[#201409]/90 shadow-[0_12px_30px_rgba(0,0,0,0.35)]"
                 : "bg-black/15 hover:bg-black/25",
             )}
+            style={isActive ? { boxShadow: "0 12px 35px rgba(0,0,0,0.45)" } : undefined}
           >
             <p className="font-semibold">{item.label}</p>
             <p className="text-sm text-white/70">{item.description}</p>
