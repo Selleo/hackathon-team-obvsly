@@ -470,12 +470,11 @@ const CombatStage = ({
     if (!currentEnemy || !encounterForDisplay) {
       return {
         enemyHp: 0,
-        enemyMaxHp: computeDungeonEnemyHp(currentEnemy?.questions.length ?? 0),
+        enemyMaxHp: computeDungeonEnemyHp((currentEnemy?.kind ?? "mob") as "mob" | "boss"),
       };
     }
 
-    const totalQuestions = currentEnemy.questions.length;
-    const maxHp = computeDungeonEnemyHp(totalQuestions);
+    const maxHp = computeDungeonEnemyHp(currentEnemy.kind as "mob" | "boss");
     const taken = encounterForDisplay.correctCount * DUNGEON_COMBAT.questionDamage;
     return {
       enemyHp: Math.max(0, maxHp - taken),

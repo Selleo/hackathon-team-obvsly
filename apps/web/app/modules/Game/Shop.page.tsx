@@ -104,7 +104,7 @@ export const ShopPanel = ({ variant = "page" }: ShopPanelProps) => {
   const headerAccent = isOverlay ? "text-primary-200" : "text-primary-700";
   const headerTitle = isOverlay ? "text-white" : "text-neutral-950";
   const descriptionText = isOverlay ? "text-white/80" : "text-neutral-700";
-  const cardSurface = isOverlay ? "border-white/15 bg-white/5 text-white" : "border-neutral-200 bg-white text-neutral-900 shadow-sm";
+  const cardSurface = isOverlay ? "border-white/15 bg-black/60 backdrop-blur-sm text-white" : "border-neutral-200 bg-white/95 backdrop-blur-sm text-neutral-900 shadow-sm";
   const borderMuted = isOverlay ? "border-white/20" : "border-neutral-200";
   const secondaryText = isOverlay ? "text-white/70" : "text-neutral-500";
 
@@ -195,7 +195,7 @@ const renderOfferCard = (offer: ShopOffer) => {
               </p>
             </div>
           </div>
-          <Badge className={cn("px-2 py-0.5 text-xs", isOverlay ? "border-white/30 bg-white/10" : "border-neutral-200 bg-neutral-50")}>
+          <Badge className={cn("px-2 py-0.5 text-xs", isOverlay ? "border-white/30 bg-white/10 text-white" : "border-neutral-200 bg-neutral-50")}>
             {t("gamePage.shop.sellPrice", { value: item.sellPrice ?? 0 })}
           </Badge>
         </div>
@@ -237,7 +237,7 @@ const renderOfferCard = (offer: ShopOffer) => {
                 {t("gamePage.shop.description")}
               </p>
             </div>
-            <Badge className={cn("px-3 py-1", isOverlay ? "border-white/30 bg-white/10" : "border-neutral-200 bg-neutral-50")}>
+            <Badge className={cn("px-3 py-1", isOverlay ? "border-white/30 bg-white/10 text-white" : "border-neutral-200 bg-neutral-50")}>
               {t("gamePage.shop.gold", { amount: gold })}
             </Badge>
           </div>
@@ -302,7 +302,7 @@ const renderOfferCard = (offer: ShopOffer) => {
                                 </p>
                               </div>
                             </div>
-                            <Badge className={cn("px-2 py-0.5 text-xs", isOverlay ? "border-white/30 bg-white/10" : "border-neutral-200 bg-neutral-50")}>
+                            <Badge className={cn("px-2 py-0.5 text-xs", isOverlay ? "border-white/30 bg-white/10 text-white" : "border-neutral-200 bg-neutral-50")}>
                               {t("gamePage.shop.price", { value: buyback.price })}
                             </Badge>
                           </div>

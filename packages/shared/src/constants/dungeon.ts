@@ -4,5 +4,6 @@ export const DUNGEON_COMBAT = {
   questionsPerEnemy: 10,
 } as const;
 
-export const computeDungeonEnemyHp = (questionCount: number) =>
-  Math.max(DUNGEON_COMBAT.minEnemyHp, questionCount * DUNGEON_COMBAT.questionDamage);
+export const computeDungeonEnemyHp = (kind: "mob" | "boss") => {
+  return kind === "boss" ? 36 : 24;
+};

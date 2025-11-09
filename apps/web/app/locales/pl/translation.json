@@ -1888,10 +1888,10 @@
       "price": "{{value}} złota",
       "sellPrice": "Sprzedaj za {{value}} złota",
       "actions": {
-        "buy": "Kup",
-        "buying": "Kupowanie...",
-        "sell": "Sprzedaj",
-        "selling": "Sprzedawanie..."
+        "buy": "Buyello",
+        "buying": "Buyellowanie...",
+        "sell": "Selleo",
+        "selling": "Selleowanie..."
       },
       "emptyBackpack": "Brak przedmiotów do sprzedaży.",
       "notEnoughGold": "Za mało złota",

@@ -64,7 +64,7 @@ export const Battlefield = ({
       </div>
       <div className="relative z-10 flex h-full flex-col">
         <div className="mt-6 flex justify-center">
-          <div className="w-full max-w-2xl">
+          <div className="w-1/4">
             <HealthBar variant="dark" label={t("gamePage.labels.enemyHp")} current={enemyHp} max={enemyMaxHp} />
           </div>
         </div>

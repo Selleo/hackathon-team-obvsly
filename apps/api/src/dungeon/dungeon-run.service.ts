@@ -208,7 +208,7 @@ export class DungeonRunService {
       const updatedWrong = encounter.wrongCount + (isCorrect ? 0 : 1);
       const updatedDamageTaken = encounter.damageTaken + damageToPlayer;
 
-      const enemyMaxHp = computeDungeonEnemyHp(questionOrder.length);
+      const enemyMaxHp = computeDungeonEnemyHp(enemy.kind as "mob" | "boss");
       const enemyHpAfter = Math.max(
         0,
         enemyMaxHp - updatedCorrect * DUNGEON_COMBAT.questionDamage,

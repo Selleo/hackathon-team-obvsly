@@ -54,7 +54,7 @@ const truncateCourse = (course?: string, fallback?: string) => {
 };
 
 const getCardSurface = (isOverlay: boolean) =>
-  isOverlay ? "border-white/15 bg-white/5 text-white" : "border-neutral-200 bg-white text-neutral-950 shadow-sm";
+  isOverlay ? "border-white/15 bg-black/60 backdrop-blur-sm text-white" : "border-neutral-200 bg-white/95 backdrop-blur-sm text-neutral-950 shadow-sm";
 
 const getMutedText = (isOverlay: boolean) => (isOverlay ? "text-white/70" : "text-neutral-500");
 

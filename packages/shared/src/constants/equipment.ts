@@ -11,7 +11,7 @@ export const BACKPACK_CAPACITY = 6;
 
 export const DROP_CHANCE: Record<"mob" | "boss", number> = {
   mob: 0.1,
-  boss: 0.5,
+  boss: 1.0,
 };
 
 export const RESISTANCE_ROLL: Record<"mob" | "boss", { min: number; max: number }> = {
