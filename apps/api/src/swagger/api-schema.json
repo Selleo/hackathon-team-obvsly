@@ -4684,6 +4684,77 @@
         }
       }
     },
+    "/api/equipment": {
+      "get": {
+        "operationId": "EquipmentController_getInventory",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetInventoryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/equipment/equip": {
+      "post": {
+        "operationId": "EquipmentController_equipItem",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EquipItemBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipItemResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/equipment/unequip": {
+      "post": {
+        "operationId": "EquipmentController_unequipItem",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnequipItemBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnequipItemResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/passive-skills/tree": {
       "get": {
         "operationId": "PassiveSkillsController_getTree",
@@ -16941,6 +17012,93 @@
                   },
                   "firstDefeatBonus": {
                     "type": "boolean"
+                  },
+                  "resistanceApplied": {
+                    "type": "object",
+                    "properties": {
+                      "courseId": {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      "percent": {
+                        "type": "number"
+                      },
+                      "itemIds": {
+                        "type": "array",
+                        "items": {
+                          "format": "uuid",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "courseId",
+                      "percent",
+                      "itemIds"
+                    ]
+                  },
+                  "itemDrop": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      "slot": {
+                        "anyOf": [
+                          {
+                            "const": "helm",
+                            "type": "string"
+                          },
+                          {
+                            "const": "chest",
+                            "type": "string"
+                          },
+                          {
+                            "const": "legs",
+                            "type": "string"
+                          },
+                          {
+                            "const": "boots",
+                            "type": "string"
+                          },
+                          {
+                            "const": "shield",
+                            "type": "string"
+                          }
+                        ]
+                      },
+                      "courseId": {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      "resistancePercent": {
+                        "type": "number"
+                      },
+                      "location": {
+                        "anyOf": [
+                          {
+                            "const": "backpack",
+                            "type": "string"
+                          },
+                          {
+                            "const": "equipped",
+                            "type": "string"
+                          },
+                          {
+                            "const": "sold",
+                            "type": "string"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "slot",
+                      "courseId",
+                      "resistancePercent",
+                      "location"
+                    ]
                   }
                 },
                 "required": [
@@ -17077,6 +17235,2199 @@
               "status",
               "totalWrongAnswers",
               "topics"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "GetInventoryResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "capacity": {
+                "type": "number"
+              },
+              "backpackCount": {
+                "type": "number"
+              },
+              "backpack": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "userId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "slot": {
+                      "anyOf": [
+                        {
+                          "const": "helm",
+                          "type": "string"
+                        },
+                        {
+                          "const": "chest",
+                          "type": "string"
+                        },
+                        {
+                          "const": "legs",
+                          "type": "string"
+                        },
+                        {
+                          "const": "boots",
+                          "type": "string"
+                        },
+                        {
+                          "const": "shield",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "courseId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "resistancePercent": {
+                      "type": "number"
+                    },
+                    "location": {
+                      "anyOf": [
+                        {
+                          "const": "backpack",
+                          "type": "string"
+                        },
+                        {
+                          "const": "equipped",
+                          "type": "string"
+                        },
+                        {
+                          "const": "sold",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "source": {
+                      "anyOf": [
+                        {
+                          "const": "drop",
+                          "type": "string"
+                        },
+                        {
+                          "const": "shop",
+                          "type": "string"
+                        },
+                        {
+                          "const": "admin",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "dungeonRunId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "enemyId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "acquiredAt": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "equippedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "userId",
+                    "slot",
+                    "courseId",
+                    "resistancePercent",
+                    "location",
+                    "source",
+                    "acquiredAt",
+                    "createdAt",
+                    "updatedAt"
+                  ]
+                }
+              },
+              "equipped": {
+                "type": "object",
+                "properties": {
+                  "helm": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "userId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "slot": {
+                            "anyOf": [
+                              {
+                                "const": "helm",
+                                "type": "string"
+                              },
+                              {
+                                "const": "chest",
+                                "type": "string"
+                              },
+                              {
+                                "const": "legs",
+                                "type": "string"
+                              },
+                              {
+                                "const": "boots",
+                                "type": "string"
+                              },
+                              {
+                                "const": "shield",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "courseId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "resistancePercent": {
+                            "type": "number"
+                          },
+                          "location": {
+                            "anyOf": [
+                              {
+                                "const": "backpack",
+                                "type": "string"
+                              },
+                              {
+                                "const": "equipped",
+                                "type": "string"
+                              },
+                              {
+                                "const": "sold",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "source": {
+                            "anyOf": [
+                              {
+                                "const": "drop",
+                                "type": "string"
+                              },
+                              {
+                                "const": "shop",
+                                "type": "string"
+                              },
+                              {
+                                "const": "admin",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "dungeonRunId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "enemyId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "acquiredAt": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          },
+                          "equippedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "userId",
+                          "slot",
+                          "courseId",
+                          "resistancePercent",
+                          "location",
+                          "source",
+                          "acquiredAt",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "chest": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "userId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "slot": {
+                            "anyOf": [
+                              {
+                                "const": "helm",
+                                "type": "string"
+                              },
+                              {
+                                "const": "chest",
+                                "type": "string"
+                              },
+                              {
+                                "const": "legs",
+                                "type": "string"
+                              },
+                              {
+                                "const": "boots",
+                                "type": "string"
+                              },
+                              {
+                                "const": "shield",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "courseId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "resistancePercent": {
+                            "type": "number"
+                          },
+                          "location": {
+                            "anyOf": [
+                              {
+                                "const": "backpack",
+                                "type": "string"
+                              },
+                              {
+                                "const": "equipped",
+                                "type": "string"
+                              },
+                              {
+                                "const": "sold",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "source": {
+                            "anyOf": [
+                              {
+                                "const": "drop",
+                                "type": "string"
+                              },
+                              {
+                                "const": "shop",
+                                "type": "string"
+                              },
+                              {
+                                "const": "admin",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "dungeonRunId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "enemyId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "acquiredAt": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          },
+                          "equippedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "userId",
+                          "slot",
+                          "courseId",
+                          "resistancePercent",
+                          "location",
+                          "source",
+                          "acquiredAt",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "legs": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "userId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "slot": {
+                            "anyOf": [
+                              {
+                                "const": "helm",
+                                "type": "string"
+                              },
+                              {
+                                "const": "chest",
+                                "type": "string"
+                              },
+                              {
+                                "const": "legs",
+                                "type": "string"
+                              },
+                              {
+                                "const": "boots",
+                                "type": "string"
+                              },
+                              {
+                                "const": "shield",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "courseId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "resistancePercent": {
+                            "type": "number"
+                          },
+                          "location": {
+                            "anyOf": [
+                              {
+                                "const": "backpack",
+                                "type": "string"
+                              },
+                              {
+                                "const": "equipped",
+                                "type": "string"
+                              },
+                              {
+                                "const": "sold",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "source": {
+                            "anyOf": [
+                              {
+                                "const": "drop",
+                                "type": "string"
+                              },
+                              {
+                                "const": "shop",
+                                "type": "string"
+                              },
+                              {
+                                "const": "admin",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "dungeonRunId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "enemyId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "acquiredAt": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          },
+                          "equippedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "userId",
+                          "slot",
+                          "courseId",
+                          "resistancePercent",
+                          "location",
+                          "source",
+                          "acquiredAt",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "boots": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "userId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "slot": {
+                            "anyOf": [
+                              {
+                                "const": "helm",
+                                "type": "string"
+                              },
+                              {
+                                "const": "chest",
+                                "type": "string"
+                              },
+                              {
+                                "const": "legs",
+                                "type": "string"
+                              },
+                              {
+                                "const": "boots",
+                                "type": "string"
+                              },
+                              {
+                                "const": "shield",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "courseId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "resistancePercent": {
+                            "type": "number"
+                          },
+                          "location": {
+                            "anyOf": [
+                              {
+                                "const": "backpack",
+                                "type": "string"
+                              },
+                              {
+                                "const": "equipped",
+                                "type": "string"
+                              },
+                              {
+                                "const": "sold",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "source": {
+                            "anyOf": [
+                              {
+                                "const": "drop",
+                                "type": "string"
+                              },
+                              {
+                                "const": "shop",
+                                "type": "string"
+                              },
+                              {
+                                "const": "admin",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "dungeonRunId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "enemyId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "acquiredAt": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          },
+                          "equippedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "userId",
+                          "slot",
+                          "courseId",
+                          "resistancePercent",
+                          "location",
+                          "source",
+                          "acquiredAt",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "shield": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "userId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "slot": {
+                            "anyOf": [
+                              {
+                                "const": "helm",
+                                "type": "string"
+                              },
+                              {
+                                "const": "chest",
+                                "type": "string"
+                              },
+                              {
+                                "const": "legs",
+                                "type": "string"
+                              },
+                              {
+                                "const": "boots",
+                                "type": "string"
+                              },
+                              {
+                                "const": "shield",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "courseId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "resistancePercent": {
+                            "type": "number"
+                          },
+                          "location": {
+                            "anyOf": [
+                              {
+                                "const": "backpack",
+                                "type": "string"
+                              },
+                              {
+                                "const": "equipped",
+                                "type": "string"
+                              },
+                              {
+                                "const": "sold",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "source": {
+                            "anyOf": [
+                              {
+                                "const": "drop",
+                                "type": "string"
+                              },
+                              {
+                                "const": "shop",
+                                "type": "string"
+                              },
+                              {
+                                "const": "admin",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "dungeonRunId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "enemyId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "acquiredAt": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          },
+                          "equippedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "userId",
+                          "slot",
+                          "courseId",
+                          "resistancePercent",
+                          "location",
+                          "source",
+                          "acquiredAt",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "helm",
+                  "chest",
+                  "legs",
+                  "boots",
+                  "shield"
+                ]
+              }
+            },
+            "required": [
+              "capacity",
+              "backpackCount",
+              "backpack",
+              "equipped"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "EquipItemBody": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "itemId"
+        ]
+      },
+      "EquipItemResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "capacity": {
+                "type": "number"
+              },
+              "backpackCount": {
+                "type": "number"
+              },
+              "backpack": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "userId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "slot": {
+                      "anyOf": [
+                        {
+                          "const": "helm",
+                          "type": "string"
+                        },
+                        {
+                          "const": "chest",
+                          "type": "string"
+                        },
+                        {
+                          "const": "legs",
+                          "type": "string"
+                        },
+                        {
+                          "const": "boots",
+                          "type": "string"
+                        },
+                        {
+                          "const": "shield",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "courseId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "resistancePercent": {
+                      "type": "number"
+                    },
+                    "location": {
+                      "anyOf": [
+                        {
+                          "const": "backpack",
+                          "type": "string"
+                        },
+                        {
+                          "const": "equipped",
+                          "type": "string"
+                        },
+                        {
+                          "const": "sold",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "source": {
+                      "anyOf": [
+                        {
+                          "const": "drop",
+                          "type": "string"
+                        },
+                        {
+                          "const": "shop",
+                          "type": "string"
+                        },
+                        {
+                          "const": "admin",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "dungeonRunId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "enemyId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "acquiredAt": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "equippedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "userId",
+                    "slot",
+                    "courseId",
+                    "resistancePercent",
+                    "location",
+                    "source",
+                    "acquiredAt",
+                    "createdAt",
+                    "updatedAt"
+                  ]
+                }
+              },
+              "equipped": {
+                "type": "object",
+                "properties": {
+                  "helm": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "userId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "slot": {
+                            "anyOf": [
+                              {
+                                "const": "helm",
+                                "type": "string"
+                              },
+                              {
+                                "const": "chest",
+                                "type": "string"
+                              },
+                              {
+                                "const": "legs",
+                                "type": "string"
+                              },
+                              {
+                                "const": "boots",
+                                "type": "string"
+                              },
+                              {
+                                "const": "shield",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "courseId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "resistancePercent": {
+                            "type": "number"
+                          },
+                          "location": {
+                            "anyOf": [
+                              {
+                                "const": "backpack",
+                                "type": "string"
+                              },
+                              {
+                                "const": "equipped",
+                                "type": "string"
+                              },
+                              {
+                                "const": "sold",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "source": {
+                            "anyOf": [
+                              {
+                                "const": "drop",
+                                "type": "string"
+                              },
+                              {
+                                "const": "shop",
+                                "type": "string"
+                              },
+                              {
+                                "const": "admin",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "dungeonRunId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "enemyId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "acquiredAt": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          },
+                          "equippedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "userId",
+                          "slot",
+                          "courseId",
+                          "resistancePercent",
+                          "location",
+                          "source",
+                          "acquiredAt",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "chest": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "userId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "slot": {
+                            "anyOf": [
+                              {
+                                "const": "helm",
+                                "type": "string"
+                              },
+                              {
+                                "const": "chest",
+                                "type": "string"
+                              },
+                              {
+                                "const": "legs",
+                                "type": "string"
+                              },
+                              {
+                                "const": "boots",
+                                "type": "string"
+                              },
+                              {
+                                "const": "shield",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "courseId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "resistancePercent": {
+                            "type": "number"
+                          },
+                          "location": {
+                            "anyOf": [
+                              {
+                                "const": "backpack",
+                                "type": "string"
+                              },
+                              {
+                                "const": "equipped",
+                                "type": "string"
+                              },
+                              {
+                                "const": "sold",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "source": {
+                            "anyOf": [
+                              {
+                                "const": "drop",
+                                "type": "string"
+                              },
+                              {
+                                "const": "shop",
+                                "type": "string"
+                              },
+                              {
+                                "const": "admin",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "dungeonRunId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "enemyId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "acquiredAt": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          },
+                          "equippedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "userId",
+                          "slot",
+                          "courseId",
+                          "resistancePercent",
+                          "location",
+                          "source",
+                          "acquiredAt",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "legs": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "userId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "slot": {
+                            "anyOf": [
+                              {
+                                "const": "helm",
+                                "type": "string"
+                              },
+                              {
+                                "const": "chest",
+                                "type": "string"
+                              },
+                              {
+                                "const": "legs",
+                                "type": "string"
+                              },
+                              {
+                                "const": "boots",
+                                "type": "string"
+                              },
+                              {
+                                "const": "shield",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "courseId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "resistancePercent": {
+                            "type": "number"
+                          },
+                          "location": {
+                            "anyOf": [
+                              {
+                                "const": "backpack",
+                                "type": "string"
+                              },
+                              {
+                                "const": "equipped",
+                                "type": "string"
+                              },
+                              {
+                                "const": "sold",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "source": {
+                            "anyOf": [
+                              {
+                                "const": "drop",
+                                "type": "string"
+                              },
+                              {
+                                "const": "shop",
+                                "type": "string"
+                              },
+                              {
+                                "const": "admin",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "dungeonRunId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "enemyId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "acquiredAt": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          },
+                          "equippedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "userId",
+                          "slot",
+                          "courseId",
+                          "resistancePercent",
+                          "location",
+                          "source",
+                          "acquiredAt",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "boots": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "userId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "slot": {
+                            "anyOf": [
+                              {
+                                "const": "helm",
+                                "type": "string"
+                              },
+                              {
+                                "const": "chest",
+                                "type": "string"
+                              },
+                              {
+                                "const": "legs",
+                                "type": "string"
+                              },
+                              {
+                                "const": "boots",
+                                "type": "string"
+                              },
+                              {
+                                "const": "shield",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "courseId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "resistancePercent": {
+                            "type": "number"
+                          },
+                          "location": {
+                            "anyOf": [
+                              {
+                                "const": "backpack",
+                                "type": "string"
+                              },
+                              {
+                                "const": "equipped",
+                                "type": "string"
+                              },
+                              {
+                                "const": "sold",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "source": {
+                            "anyOf": [
+                              {
+                                "const": "drop",
+                                "type": "string"
+                              },
+                              {
+                                "const": "shop",
+                                "type": "string"
+                              },
+                              {
+                                "const": "admin",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "dungeonRunId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "enemyId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "acquiredAt": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          },
+                          "equippedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "userId",
+                          "slot",
+                          "courseId",
+                          "resistancePercent",
+                          "location",
+                          "source",
+                          "acquiredAt",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "shield": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "userId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "slot": {
+                            "anyOf": [
+                              {
+                                "const": "helm",
+                                "type": "string"
+                              },
+                              {
+                                "const": "chest",
+                                "type": "string"
+                              },
+                              {
+                                "const": "legs",
+                                "type": "string"
+                              },
+                              {
+                                "const": "boots",
+                                "type": "string"
+                              },
+                              {
+                                "const": "shield",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "courseId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "resistancePercent": {
+                            "type": "number"
+                          },
+                          "location": {
+                            "anyOf": [
+                              {
+                                "const": "backpack",
+                                "type": "string"
+                              },
+                              {
+                                "const": "equipped",
+                                "type": "string"
+                              },
+                              {
+                                "const": "sold",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "source": {
+                            "anyOf": [
+                              {
+                                "const": "drop",
+                                "type": "string"
+                              },
+                              {
+                                "const": "shop",
+                                "type": "string"
+                              },
+                              {
+                                "const": "admin",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "dungeonRunId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "enemyId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "acquiredAt": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          },
+                          "equippedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "userId",
+                          "slot",
+                          "courseId",
+                          "resistancePercent",
+                          "location",
+                          "source",
+                          "acquiredAt",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "helm",
+                  "chest",
+                  "legs",
+                  "boots",
+                  "shield"
+                ]
+              }
+            },
+            "required": [
+              "capacity",
+              "backpackCount",
+              "backpack",
+              "equipped"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "UnequipItemBody": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "itemId"
+        ]
+      },
+      "UnequipItemResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "capacity": {
+                "type": "number"
+              },
+              "backpackCount": {
+                "type": "number"
+              },
+              "backpack": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "userId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "slot": {
+                      "anyOf": [
+                        {
+                          "const": "helm",
+                          "type": "string"
+                        },
+                        {
+                          "const": "chest",
+                          "type": "string"
+                        },
+                        {
+                          "const": "legs",
+                          "type": "string"
+                        },
+                        {
+                          "const": "boots",
+                          "type": "string"
+                        },
+                        {
+                          "const": "shield",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "courseId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "resistancePercent": {
+                      "type": "number"
+                    },
+                    "location": {
+                      "anyOf": [
+                        {
+                          "const": "backpack",
+                          "type": "string"
+                        },
+                        {
+                          "const": "equipped",
+                          "type": "string"
+                        },
+                        {
+                          "const": "sold",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "source": {
+                      "anyOf": [
+                        {
+                          "const": "drop",
+                          "type": "string"
+                        },
+                        {
+                          "const": "shop",
+                          "type": "string"
+                        },
+                        {
+                          "const": "admin",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "dungeonRunId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "enemyId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "acquiredAt": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "equippedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "userId",
+                    "slot",
+                    "courseId",
+                    "resistancePercent",
+                    "location",
+                    "source",
+                    "acquiredAt",
+                    "createdAt",
+                    "updatedAt"
+                  ]
+                }
+              },
+              "equipped": {
+                "type": "object",
+                "properties": {
+                  "helm": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "userId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "slot": {
+                            "anyOf": [
+                              {
+                                "const": "helm",
+                                "type": "string"
+                              },
+                              {
+                                "const": "chest",
+                                "type": "string"
+                              },
+                              {
+                                "const": "legs",
+                                "type": "string"
+                              },
+                              {
+                                "const": "boots",
+                                "type": "string"
+                              },
+                              {
+                                "const": "shield",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "courseId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "resistancePercent": {
+                            "type": "number"
+                          },
+                          "location": {
+                            "anyOf": [
+                              {
+                                "const": "backpack",
+                                "type": "string"
+                              },
+                              {
+                                "const": "equipped",
+                                "type": "string"
+                              },
+                              {
+                                "const": "sold",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "source": {
+                            "anyOf": [
+                              {
+                                "const": "drop",
+                                "type": "string"
+                              },
+                              {
+                                "const": "shop",
+                                "type": "string"
+                              },
+                              {
+                                "const": "admin",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "dungeonRunId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "enemyId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "acquiredAt": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          },
+                          "equippedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "userId",
+                          "slot",
+                          "courseId",
+                          "resistancePercent",
+                          "location",
+                          "source",
+                          "acquiredAt",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "chest": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "userId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "slot": {
+                            "anyOf": [
+                              {
+                                "const": "helm",
+                                "type": "string"
+                              },
+                              {
+                                "const": "chest",
+                                "type": "string"
+                              },
+                              {
+                                "const": "legs",
+                                "type": "string"
+                              },
+                              {
+                                "const": "boots",
+                                "type": "string"
+                              },
+                              {
+                                "const": "shield",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "courseId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "resistancePercent": {
+                            "type": "number"
+                          },
+                          "location": {
+                            "anyOf": [
+                              {
+                                "const": "backpack",
+                                "type": "string"
+                              },
+                              {
+                                "const": "equipped",
+                                "type": "string"
+                              },
+                              {
+                                "const": "sold",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "source": {
+                            "anyOf": [
+                              {
+                                "const": "drop",
+                                "type": "string"
+                              },
+                              {
+                                "const": "shop",
+                                "type": "string"
+                              },
+                              {
+                                "const": "admin",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "dungeonRunId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "enemyId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "acquiredAt": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          },
+                          "equippedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "userId",
+                          "slot",
+                          "courseId",
+                          "resistancePercent",
+                          "location",
+                          "source",
+                          "acquiredAt",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "legs": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "userId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "slot": {
+                            "anyOf": [
+                              {
+                                "const": "helm",
+                                "type": "string"
+                              },
+                              {
+                                "const": "chest",
+                                "type": "string"
+                              },
+                              {
+                                "const": "legs",
+                                "type": "string"
+                              },
+                              {
+                                "const": "boots",
+                                "type": "string"
+                              },
+                              {
+                                "const": "shield",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "courseId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "resistancePercent": {
+                            "type": "number"
+                          },
+                          "location": {
+                            "anyOf": [
+                              {
+                                "const": "backpack",
+                                "type": "string"
+                              },
+                              {
+                                "const": "equipped",
+                                "type": "string"
+                              },
+                              {
+                                "const": "sold",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "source": {
+                            "anyOf": [
+                              {
+                                "const": "drop",
+                                "type": "string"
+                              },
+                              {
+                                "const": "shop",
+                                "type": "string"
+                              },
+                              {
+                                "const": "admin",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "dungeonRunId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "enemyId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "acquiredAt": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          },
+                          "equippedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "userId",
+                          "slot",
+                          "courseId",
+                          "resistancePercent",
+                          "location",
+                          "source",
+                          "acquiredAt",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "boots": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "userId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "slot": {
+                            "anyOf": [
+                              {
+                                "const": "helm",
+                                "type": "string"
+                              },
+                              {
+                                "const": "chest",
+                                "type": "string"
+                              },
+                              {
+                                "const": "legs",
+                                "type": "string"
+                              },
+                              {
+                                "const": "boots",
+                                "type": "string"
+                              },
+                              {
+                                "const": "shield",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "courseId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "resistancePercent": {
+                            "type": "number"
+                          },
+                          "location": {
+                            "anyOf": [
+                              {
+                                "const": "backpack",
+                                "type": "string"
+                              },
+                              {
+                                "const": "equipped",
+                                "type": "string"
+                              },
+                              {
+                                "const": "sold",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "source": {
+                            "anyOf": [
+                              {
+                                "const": "drop",
+                                "type": "string"
+                              },
+                              {
+                                "const": "shop",
+                                "type": "string"
+                              },
+                              {
+                                "const": "admin",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "dungeonRunId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "enemyId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "acquiredAt": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          },
+                          "equippedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "userId",
+                          "slot",
+                          "courseId",
+                          "resistancePercent",
+                          "location",
+                          "source",
+                          "acquiredAt",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "shield": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "userId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "slot": {
+                            "anyOf": [
+                              {
+                                "const": "helm",
+                                "type": "string"
+                              },
+                              {
+                                "const": "chest",
+                                "type": "string"
+                              },
+                              {
+                                "const": "legs",
+                                "type": "string"
+                              },
+                              {
+                                "const": "boots",
+                                "type": "string"
+                              },
+                              {
+                                "const": "shield",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "courseId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "resistancePercent": {
+                            "type": "number"
+                          },
+                          "location": {
+                            "anyOf": [
+                              {
+                                "const": "backpack",
+                                "type": "string"
+                              },
+                              {
+                                "const": "equipped",
+                                "type": "string"
+                              },
+                              {
+                                "const": "sold",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "source": {
+                            "anyOf": [
+                              {
+                                "const": "drop",
+                                "type": "string"
+                              },
+                              {
+                                "const": "shop",
+                                "type": "string"
+                              },
+                              {
+                                "const": "admin",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "dungeonRunId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "enemyId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "acquiredAt": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          },
+                          "equippedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "userId",
+                          "slot",
+                          "courseId",
+                          "resistancePercent",
+                          "location",
+                          "source",
+                          "acquiredAt",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "helm",
+                  "chest",
+                  "legs",
+                  "boots",
+                  "shield"
+                ]
+              }
+            },
+            "required": [
+              "capacity",
+              "backpackCount",
+              "backpack",
+              "equipped"
             ]
           }
         },

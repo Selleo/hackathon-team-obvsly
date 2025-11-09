@@ -1,3 +1,4 @@
+import type { ItemSlot } from "@repo/shared";
 import type { UUIDType } from "src/common";
 
 export type EnemyKind = "mob" | "boss";
@@ -135,6 +136,18 @@ export interface AnswerQuestionOutcome {
   xpAwarded?: number;
   totalXp?: number;
   firstDefeatBonus?: boolean;
+  resistanceApplied?: {
+    courseId: UUIDType;
+    percent: number;
+    itemIds: UUIDType[];
+  };
+  itemDrop?: {
+    id: UUIDType;
+    slot: ItemSlot;
+    courseId: UUIDType;
+    resistancePercent: number;
+    location: "backpack" | "equipped" | "sold";
+  };
 }
 
 export interface AnswerQuestionResult {

@@ -7,7 +7,7 @@ import {
   Logger,
   NotFoundException,
 } from "@nestjs/common";
-import { DUNGEON_COMBAT, computeDungeonEnemyHp } from "@repo/shared";
+import { DUNGEON_COMBAT, computeDamageAfterResistance, computeDungeonEnemyHp } from "@repo/shared";
 import { startOfDay } from "date-fns";
 
 import { DungeonRepository } from "./dungeon.repository";
@@ -22,6 +22,7 @@ import type {
 } from "./dungeon.types";
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import type { DatabasePg, UUIDType } from "src/common";
+import { EquipmentService } from "src/equipment/equipment.service";
 
 @Injectable()
 export class DungeonRunService {
@@ -29,6 +30,7 @@ export class DungeonRunService {
 
   constructor(
     private readonly dungeonRepository: DungeonRepository,
+    private readonly equipmentService: EquipmentService,
     @Inject("DB") private readonly db: DatabasePg,
   ) {}
 
@@ -171,9 +173,23 @@ export class DungeonRunService {
       }
 
       const isCorrect = option.isCorrect;
-      const damageToPlayer = isCorrect ? 0 : enemy.damageOnFail;
+      const resistanceBreakdown = await this.equipmentService.getResistanceForCourse(
+        run.userId,
+        enemy.courseId,
+        trx,
+      );
+      const baseDamage = isCorrect ? 0 : enemy.damageOnFail;
+      const damageToPlayer = computeDamageAfterResistance(baseDamage, resistanceBreakdown.total);
       const hpBefore = run.currentHp;
       const hpAfter = Math.max(0, hpBefore - damageToPlayer);
+      const resistanceApplied =
+        resistanceBreakdown.total > 0
+          ? {
+              courseId: enemy.courseId,
+              percent: Math.min(100, resistanceBreakdown.total),
+              itemIds: resistanceBreakdown.items.map((item) => item.id),
+            }
+          : undefined;
 
       await this.dungeonRepository.insertRunAnswer(
         {
@@ -190,7 +206,7 @@ export class DungeonRunService {
 
       const updatedCorrect = encounter.correctCount + (isCorrect ? 1 : 0);
       const updatedWrong = encounter.wrongCount + (isCorrect ? 0 : 1);
-      const updatedDamageTaken = encounter.damageTaken + (isCorrect ? 0 : enemy.damageOnFail);
+      const updatedDamageTaken = encounter.damageTaken + damageToPlayer;
 
       const enemyMaxHp = computeDungeonEnemyHp(questionOrder.length);
       const enemyHpAfter = Math.max(
@@ -234,6 +250,7 @@ export class DungeonRunService {
 
       let xpAwarded = 0;
       let firstDefeatBonus = false;
+      let awardedDrop: AnswerQuestionOutcome["itemDrop"];
 
       if (!playerDefeated && enemyDefeated) {
         const nextEncounter = await this.dungeonRepository.findNextEncounter(
@@ -296,6 +313,27 @@ export class DungeonRunService {
             }
           }
         }
+
+        const drop = await this.equipmentService.handleEnemyDefeat(
+          {
+            userId: run.userId,
+            courseId: enemy.courseId,
+            enemyKind: enemy.kind,
+            dungeonRunId: run.id,
+            enemyId: enemy.id,
+          },
+          trx,
+        );
+
+        if (drop) {
+          awardedDrop = {
+            id: drop.id,
+            slot: drop.slot,
+            courseId: drop.courseId,
+            resistancePercent: drop.resistancePercent,
+            location: drop.location,
+          };
+        }
       }
 
       await this.dungeonRepository.updateRun(run.id, runPatch, trx);
@@ -327,6 +365,8 @@ export class DungeonRunService {
         xpAwarded: xpAwarded || undefined,
         totalXp,
         firstDefeatBonus: firstDefeatBonus || undefined,
+        resistanceApplied,
+        itemDrop: awardedDrop,
       };
 
       return {

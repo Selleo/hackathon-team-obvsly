@@ -365,6 +365,13 @@
       "when": 1762649676272,
       "tag": "0051_add_passive_skills",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1762689892537,
+      "tag": "0052_add_user_items",
+      "breakpoints": true
     }
   ]
 }

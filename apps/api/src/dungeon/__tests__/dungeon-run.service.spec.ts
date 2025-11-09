@@ -1,6 +1,7 @@
 import { BadRequestException, ForbiddenException, NotFoundException } from "@nestjs/common";
 
 import { DungeonRunService } from "../dungeon-run.service";
+import type { EquipmentService } from "src/equipment/equipment.service";
 
 import type { DungeonRepository } from "../dungeon.repository";
 import type { DatabasePg, UUIDType } from "src/common";
@@ -28,6 +29,10 @@ describe("DungeonRunService#getRunReviewTopics", () => {
     findRunContext: jest.Mock<Promise<RunContext | null>, [UUIDType, DatabasePg?]>;
     listRunReviewTopics: jest.Mock<Promise<{ totalWrongAnswers: number; topics: unknown[] }>, [UUIDType]>;
   };
+  let equipmentService: {
+    getResistanceForCourse: jest.Mock;
+    handleEnemyDefeat: jest.Mock;
+  };
 
   const createRun = (overrides: Partial<RunContext> = {}): RunContext => ({
     id: runId,
@@ -50,7 +55,16 @@ describe("DungeonRunService#getRunReviewTopics", () => {
       listRunReviewTopics: jest.fn(),
     };
 
-    service = new DungeonRunService(repository as unknown as DungeonRepository, {} as DatabasePg);
+    equipmentService = {
+      getResistanceForCourse: jest.fn(),
+      handleEnemyDefeat: jest.fn(),
+    };
+
+    service = new DungeonRunService(
+      repository as unknown as DungeonRepository,
+      equipmentService as unknown as EquipmentService,
+      {} as DatabasePg,
+    );
   });
 
   it("returns review topics for a finished run", async () => {

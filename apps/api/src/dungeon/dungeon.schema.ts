@@ -133,6 +133,28 @@ const answerQuestionOutcomeSchema = Type.Object({
   xpAwarded: Type.Optional(Type.Number()),
   totalXp: Type.Optional(Type.Number()),
   firstDefeatBonus: Type.Optional(Type.Boolean()),
+  resistanceApplied: Type.Optional(
+    Type.Object({
+      courseId: UUIDSchema,
+      percent: Type.Number(),
+      itemIds: Type.Array(UUIDSchema),
+    }),
+  ),
+  itemDrop: Type.Optional(
+    Type.Object({
+      id: UUIDSchema,
+      slot: Type.Union([
+        Type.Literal("helm"),
+        Type.Literal("chest"),
+        Type.Literal("legs"),
+        Type.Literal("boots"),
+        Type.Literal("shield"),
+      ]),
+      courseId: UUIDSchema,
+      resistancePercent: Type.Number(),
+      location: Type.Union([Type.Literal("backpack"), Type.Literal("equipped"), Type.Literal("sold")]),
+    }),
+  ),
 });
 
 export const answerQuestionResponseSchema = baseResponse(

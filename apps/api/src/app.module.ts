@@ -33,6 +33,7 @@ import { CourseModule } from "./courses/course.module";
 import { DungeonModule } from "./dungeon/dungeon.module";
 import { EventsModule } from "./events/events.module";
 import { FileModule } from "./file/files.module";
+import { EquipmentModule } from "./equipment/equipment.module";
 import { GroupModule } from "./group/group.module";
 import { HealthModule } from "./health/health.module";
 import { IngestionModule } from "./ingestion/ingestion.module";
@@ -118,6 +119,7 @@ import { UserModule } from "./user/user.module";
     CacheModule,
     AiModule,
     DungeonModule,
+    EquipmentModule,
     PassiveSkillsModule,
     SettingsModule,
     CertificatesModule,

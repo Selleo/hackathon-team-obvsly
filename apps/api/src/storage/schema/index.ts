@@ -138,6 +138,9 @@ export const encounterStateEnum = pgEnum("encounter_state", [
 export const questionDifficultyEnum = pgEnum("question_difficulty", ["easy", "medium", "hard"]);
 export const xpSourceEnum = pgEnum("xp_source", ["first_defeat", "quest", "admin", "other"]);
 export const goldSourceEnum = pgEnum("gold_source", ["drop", "quest", "purchase", "admin", "refund", "other"]);
+export const itemSlotEnum = pgEnum("item_slot", ["helm", "chest", "legs", "boots", "shield"]);
+export const itemLocationEnum = pgEnum("item_location", ["backpack", "equipped", "sold"]);
+export const itemSourceEnum = pgEnum("item_source", ["drop", "shop", "admin"]);
 
 export const courses = pgTable("courses", {
   ...id,
@@ -653,6 +656,42 @@ export const gameProfiles = pgTable(
   (t) => ({
     userUnique: uniqueIndex("game_profiles_user_unique").on(t.userId),
     userIdx: index("game_profiles_user_idx").on(t.userId),
+  }),
+);
+
+export const userItems = pgTable(
+  "user_items",
+  {
+    ...id,
+    ...timestamps,
+    userId: uuid("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    slot: itemSlotEnum("slot").notNull(),
+    courseId: uuid("course_id")
+      .references(() => courses.id, { onDelete: "restrict" })
+      .notNull(),
+    resistancePercent: smallint("resistance_percent").notNull(),
+    location: itemLocationEnum("location").notNull().default("backpack"),
+    source: itemSourceEnum("source").notNull().default("drop"),
+    dungeonRunId: uuid("dungeon_run_id").references(() => dungeonRuns.id, { onDelete: "set null" }),
+    enemyId: uuid("enemy_id").references(() => dungeonEnemies.id, { onDelete: "set null" }),
+    acquiredAt: timestamp("acquired_at", {
+      mode: "string",
+      withTimezone: true,
+      precision: 3,
+    })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    equippedAt: timestamp("equipped_at", { withTimezone: true, precision: 3 }),
+  },
+  (t) => ({
+    userIdx: index("user_items_user_idx").on(t.userId),
+    courseIdx: index("user_items_course_idx").on(t.courseId),
+    uniqueEquippedSlot: uniqueIndex("user_items_equipped_slot_unique")
+      .on(t.userId, t.slot)
+      .where(sql`${t.location} = 'equipped'`),
+    resistanceRange: check("user_items_resistance_range", sql`${t.resistancePercent} >= 0 AND ${t.resistancePercent} <= 100`),
   }),
 );
 
