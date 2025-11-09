@@ -4658,6 +4658,67 @@
         }
       }
     },
+    "/api/passive-skills/tree": {
+      "get": {
+        "operationId": "PassiveSkillsController_getTree",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetTreeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/passive-skills/unlock": {
+      "post": {
+        "operationId": "PassiveSkillsController_unlock",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnlockBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnlockResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/passive-skills/reset": {
+      "post": {
+        "operationId": "PassiveSkillsController_reset",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResetResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/announcements": {
       "get": {
         "operationId": "AnnouncementsController_getAllAnnouncements",
@@ -16872,6 +16933,339 @@
             "required": [
               "state",
               "outcome"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "GetTreeResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "nodes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "tier": {
+                      "type": "number"
+                    },
+                    "positionX": {
+                      "type": "number"
+                    },
+                    "positionY": {
+                      "type": "number"
+                    },
+                    "icon": {
+                      "type": "string"
+                    },
+                    "cost": {
+                      "type": "number"
+                    },
+                    "effectData": {
+                      "type": "object",
+                      "patternProperties": {
+                        "^(.*)$": {}
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "slug",
+                    "name",
+                    "description",
+                    "tier",
+                    "positionX",
+                    "positionY",
+                    "cost",
+                    "effectData"
+                  ]
+                }
+              },
+              "edges": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "parentId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "childId": {
+                      "format": "uuid",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "parentId",
+                    "childId"
+                  ]
+                }
+              },
+              "unlockedNodeIds": {
+                "type": "array",
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "skillPoints": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "nodes",
+              "edges",
+              "unlockedNodeIds",
+              "skillPoints"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "UnlockBody": {
+        "type": "object",
+        "properties": {
+          "nodeId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nodeId"
+        ]
+      },
+      "UnlockResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "nodes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "tier": {
+                      "type": "number"
+                    },
+                    "positionX": {
+                      "type": "number"
+                    },
+                    "positionY": {
+                      "type": "number"
+                    },
+                    "icon": {
+                      "type": "string"
+                    },
+                    "cost": {
+                      "type": "number"
+                    },
+                    "effectData": {
+                      "type": "object",
+                      "patternProperties": {
+                        "^(.*)$": {}
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "slug",
+                    "name",
+                    "description",
+                    "tier",
+                    "positionX",
+                    "positionY",
+                    "cost",
+                    "effectData"
+                  ]
+                }
+              },
+              "edges": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "parentId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "childId": {
+                      "format": "uuid",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "parentId",
+                    "childId"
+                  ]
+                }
+              },
+              "unlockedNodeIds": {
+                "type": "array",
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "skillPoints": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "nodes",
+              "edges",
+              "unlockedNodeIds",
+              "skillPoints"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "ResetResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "nodes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "tier": {
+                      "type": "number"
+                    },
+                    "positionX": {
+                      "type": "number"
+                    },
+                    "positionY": {
+                      "type": "number"
+                    },
+                    "icon": {
+                      "type": "string"
+                    },
+                    "cost": {
+                      "type": "number"
+                    },
+                    "effectData": {
+                      "type": "object",
+                      "patternProperties": {
+                        "^(.*)$": {}
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "slug",
+                    "name",
+                    "description",
+                    "tier",
+                    "positionX",
+                    "positionY",
+                    "cost",
+                    "effectData"
+                  ]
+                }
+              },
+              "edges": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "parentId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "childId": {
+                      "format": "uuid",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "parentId",
+                    "childId"
+                  ]
+                }
+              },
+              "unlockedNodeIds": {
+                "type": "array",
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "skillPoints": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "nodes",
+              "edges",
+              "unlockedNodeIds",
+              "skillPoints"
             ]
           }
         },

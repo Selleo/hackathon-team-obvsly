@@ -95,6 +95,7 @@ export const routeAccessConfig = createRouteConfig({
   "course/:id": ALL_ROLES,
   courses: ALL_ROLES,
   play: STUDENT_ONLY,
+  "play/skills": STUDENT_ONLY,
 
   // Admin part
   "admin/courses": ADMIN_AND_CONTENT_CREATOR,

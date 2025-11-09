@@ -648,6 +648,7 @@ export const gameProfiles = pgTable(
     xp: integer("xp").notNull().default(0),
     gold: integer("gold").notNull().default(0),
     level: integer("level").notNull().default(1),
+    skillPoints: integer("skill_points").notNull().default(0),
   },
   (t) => ({
     userUnique: uniqueIndex("game_profiles_user_unique").on(t.userId),
@@ -910,5 +911,61 @@ export const userEnemyFirstDefeats = pgTable(
   (t) => ({
     uniqueOnce: uniqueIndex("user_enemy_first_defeats_unique").on(t.userId, t.enemyTemplateId),
     byUserIdx: index("user_enemy_first_defeats_user_idx").on(t.userId),
+  }),
+);
+
+export const userPassiveSkillNodes = pgTable(
+  "user_passive_skill_nodes",
+  {
+    ...id,
+    ...timestamps,
+    userId: uuid("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    nodeId: uuid("node_id")
+      .references(() => passiveSkillNodes.id, { onDelete: "cascade" })
+      .notNull(),
+  },
+  (t) => ({
+    uniqueUserNode: uniqueIndex("user_passive_skill_nodes_unique").on(t.userId, t.nodeId),
+    userIdx: index("user_passive_skill_nodes_user_idx").on(t.userId),
+  }),
+);
+
+export const passiveSkillNodes = pgTable(
+  "passive_skill_nodes",
+  {
+    ...id,
+    ...timestamps,
+    slug: varchar("slug", { length: 100 }).notNull().unique(),
+    name: varchar("name", { length: 150 }).notNull(),
+    description: text("description").notNull(),
+    tier: smallint("tier").notNull().default(1),
+    positionX: smallint("position_x").notNull().default(0),
+    positionY: smallint("position_y").notNull().default(0),
+    icon: varchar("icon", { length: 100 }),
+    cost: smallint("cost").notNull().default(1),
+    effectData: jsonb("effect_data").notNull().default({}),
+  },
+  (t) => ({
+    tierIdx: index("passive_skill_nodes_tier_idx").on(t.tier),
+  }),
+);
+
+export const passiveSkillEdges = pgTable(
+  "passive_skill_edges",
+  {
+    ...id,
+    parentId: uuid("parent_id")
+      .references(() => passiveSkillNodes.id, { onDelete: "cascade" })
+      .notNull(),
+    childId: uuid("child_id")
+      .references(() => passiveSkillNodes.id, { onDelete: "cascade" })
+      .notNull(),
+  },
+  (t) => ({
+    uniqueEdge: uniqueIndex("passive_skill_edges_unique").on(t.parentId, t.childId),
+    parentIdx: index("passive_skill_edges_parent_idx").on(t.parentId),
+    childIdx: index("passive_skill_edges_child_idx").on(t.childId),
   }),
 );

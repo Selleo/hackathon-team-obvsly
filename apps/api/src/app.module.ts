@@ -37,6 +37,7 @@ import { GroupModule } from "./group/group.module";
 import { HealthModule } from "./health/health.module";
 import { IngestionModule } from "./ingestion/ingestion.module";
 import { LessonModule } from "./lesson/lesson.module";
+import { PassiveSkillsModule } from "./passive-skills/passive-skills.module";
 import { QuestionsModule } from "./questions/question.module";
 import { S3Module } from "./s3/s3.module";
 import { ScormModule } from "./scorm/scorm.module";
@@ -117,6 +118,7 @@ import { UserModule } from "./user/user.module";
     CacheModule,
     AiModule,
     DungeonModule,
+    PassiveSkillsModule,
     SettingsModule,
     CertificatesModule,
     AnnouncementsModule,

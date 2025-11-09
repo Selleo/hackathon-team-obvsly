@@ -852,6 +852,7 @@ export class DungeonRepository {
         xp: gameProfiles.xp,
         gold: gameProfiles.gold,
         level: gameProfiles.level,
+        skillPoints: gameProfiles.skillPoints,
       })
       .from(gameProfiles)
       .where(eq(gameProfiles.userId, userId));
@@ -865,6 +866,7 @@ export class DungeonRepository {
         xp: 0,
         gold: 0,
         level: 1,
+        skillPoints: 0,
       })
       .returning({
         id: gameProfiles.id,
@@ -872,6 +874,7 @@ export class DungeonRepository {
         xp: gameProfiles.xp,
         gold: gameProfiles.gold,
         level: gameProfiles.level,
+        skillPoints: gameProfiles.skillPoints,
       });
 
     return created;
@@ -885,6 +888,7 @@ export class DungeonRepository {
         xp: gameProfiles.xp,
         gold: gameProfiles.gold,
         level: gameProfiles.level,
+        skillPoints: gameProfiles.skillPoints,
       })
       .from(gameProfiles)
       .where(eq(gameProfiles.userId, userId));

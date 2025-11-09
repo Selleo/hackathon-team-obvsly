@@ -26,6 +26,7 @@ export const routes: (
           route("provider-information", "modules/ProviderInformation/ProviderInformation.page.tsx");
           route("announcements", "modules/Announcements/Announcements.page.tsx");
           route("play", "modules/Game/Game.page.tsx");
+          route("play/skills", "modules/Game/SkillsTree.page.tsx");
           route("profile/:id", "modules/Profile/Profile.page.tsx");
         });
         route("course/:courseId/lesson", "modules/Courses/Lesson/Lesson.layout.tsx", () => {

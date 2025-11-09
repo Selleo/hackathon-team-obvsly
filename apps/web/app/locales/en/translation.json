@@ -136,6 +136,7 @@
     "providerInformation": "Information",
     "announcements": "Announcements",
     "play": "Play",
+    "skillTree": "Skill Tree",
     "promotionCodes": "Promotion Codes",
     "manage": "Manage",
     "ariaLabels": {
@@ -1797,7 +1798,8 @@
     "categories": "Categories",
     "createNewCourse": "Create New Course",
     "admin": "Admin",
-    "play": "Play"
+    "play": "Play",
+    "skillTree": "Skill Tree"
   },
   "gamePage": {
     "title": "Daily Dungeon",
@@ -1863,6 +1865,41 @@
         "title": "You were defeated",
         "description": "Use the buttons below to try again."
       }
+    }
+  },
+  "skillTreePage": {
+    "title": "Passive Skill Tree",
+    "subtitle": "Spend points to personalize your dungeon runs and unlock powerful passive bonuses.",
+    "description": "Each node requires the previous ones in its branch. Hover to learn more about an upgrade.",
+    "availablePoints": "{{count}} skill point available",
+    "availablePoints_plural": "{{count}} skill points available",
+    "buttons": {
+      "reset": "Reset tree",
+      "resetting": "Resetting...",
+      "unlocking": "Unlocking...",
+      "unavailable": "Unavailable",
+      "unlock": "Unlock"
+    },
+    "states": {
+      "loading": "Loading skill tree...",
+      "error": "Unable to load passive skills.",
+      "empty": "No passive nodes available yet."
+    },
+    "legend": {
+      "locked": "Locked",
+      "available": "Available",
+      "unlocked": "Unlocked"
+    },
+    "tooltip": {
+      "cost": "Cost: {{cost}} pts",
+      "requires": "Requires",
+      "effect": "Effect"
+    },
+    "toast": {
+      "unlockSuccess": "Passive skill unlocked",
+      "unlockError": "Failed to unlock node",
+      "resetSuccess": "Passive skills reset",
+      "resetError": "Failed to reset passive skills"
     }
   },
   "lessonPreview": {

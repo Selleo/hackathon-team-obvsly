@@ -23,6 +23,8 @@ import {
   credentials,
   gameProfiles,
   lessons,
+  passiveSkillEdges,
+  passiveSkillNodes,
   questions,
   quizAttempts,
   settings,
@@ -51,6 +53,121 @@ if (!("DATABASE_URL" in process.env)) {
 const connectionString = process.env.DATABASE_URL!;
 const sqlConnect = postgres(connectionString);
 const db = drizzle(sqlConnect) as DatabasePg;
+
+type PassiveSkillNodeSeed = {
+  slug: string;
+  name: string;
+  description: string;
+  tier: number;
+  positionX: number;
+  positionY: number;
+  icon?: string;
+  cost: number;
+  effectData: Record<string, unknown>;
+};
+
+const PASSIVE_SKILL_NODES: PassiveSkillNodeSeed[] = [
+  {
+    slug: "arcane-root",
+    name: "Impuls Mistrza",
+    description: "Zwiększa maksymalne HP w podziemiach o 10%.",
+    tier: 1,
+    positionX: 0,
+    positionY: 0,
+    icon: "Flame",
+    cost: 1,
+    effectData: { type: "max_hp_pct", value: 0.1 },
+  },
+  {
+    slug: "tempo-weave",
+    name: "Tkacz Tempa",
+    description: "Pierwsza błędna odpowiedź w walce nie zadaje obrażeń.",
+    tier: 2,
+    positionX: -2,
+    positionY: 2,
+    icon: "Shield",
+    cost: 1,
+    effectData: { type: "first_mistake_free", value: true },
+  },
+  {
+    slug: "momentum-core",
+    name: "Rdzeń Impetu",
+    description: "Po 3 poprawnych odpowiedziach z rzędu kolejny kontratak jest krytyczny.",
+    tier: 2,
+    positionX: 2,
+    positionY: 2,
+    icon: "Sword",
+    cost: 1,
+    effectData: { type: "combo_crit", streak: 3, multiplier: 2 },
+  },
+  {
+    slug: "aegis-surge",
+    name: "Fala Egidy",
+    description: "Przy 30% HP lub mniej otrzymujesz tymczasowe +2 HP.",
+    tier: 3,
+    positionX: -3,
+    positionY: 4,
+    icon: "Shield",
+    cost: 2,
+    effectData: { type: "low_hp_shield", value: 2 },
+  },
+  {
+    slug: "focus-catalyst",
+    name: "Katalizator Skupienia",
+    description: "Zyskujesz +5% XP z każdego pokonanego przeciwnika.",
+    tier: 3,
+    positionX: 0,
+    positionY: 4,
+    icon: "Ribbon",
+    cost: 2,
+    effectData: { type: "xp_bonus_pct", value: 0.05 },
+  },
+  {
+    slug: "temporal-loop",
+    name: "Pętla Czasu",
+    description: "Masz dodatkowe 3 sekundy na odpowiedź.",
+    tier: 3,
+    positionX: 3,
+    positionY: 4,
+    icon: "Clock",
+    cost: 2,
+    effectData: { type: "extra_time_seconds", value: 3 },
+  },
+  {
+    slug: "bossbreaker",
+    name: "Pogromca Bossów",
+    description: "Kontrataki przeciw bossowi zadają +30% obrażeń.",
+    tier: 4,
+    positionX: 2,
+    positionY: 6,
+    icon: "Sword",
+    cost: 3,
+    effectData: { type: "boss_damage_bonus", value: 0.3 },
+  },
+  {
+    slug: "mind-harvest",
+    name: "Żniwa Umysłu",
+    description: "Pytania z najnowszych lekcji pojawiają się o 20% częściej.",
+    tier: 4,
+    positionX: -2,
+    positionY: 6,
+    icon: "Book",
+    cost: 3,
+    effectData: { type: "recent_lesson_bias", value: 0.2 },
+  },
+];
+
+const PASSIVE_SKILL_EDGES = [
+  { parent: "arcane-root", child: "tempo-weave" },
+  { parent: "arcane-root", child: "momentum-core" },
+  { parent: "tempo-weave", child: "aegis-surge" },
+  { parent: "arcane-root", child: "focus-catalyst" },
+  { parent: "momentum-core", child: "temporal-loop" },
+  { parent: "focus-catalyst", child: "bossbreaker" },
+  { parent: "focus-catalyst", child: "mind-harvest" },
+  { parent: "aegis-surge", child: "mind-harvest" },
+  { parent: "temporal-loop", child: "bossbreaker" },
+];
 
 async function createUsers(users: UsersSeed, password = faker.internet.password()) {
   return Promise.all(
@@ -159,6 +276,7 @@ async function createGameProfilesForUsers(userIds: UUIDType[]) {
     xp: 0,
     gold: 0,
     level: 1,
+    skillPoints: 5,
   }));
 
   return db.insert(gameProfiles).values(profiles).returning();
@@ -293,6 +411,55 @@ async function createCourseStudentsStats() {
   await db.insert(courseStudentsStats).values(createdTwelveMonthsAgoStats);
 }
 
+async function seedPassiveSkillTree() {
+  const [{ count: nodeCount }] = await db.select({ count: count() }).from(passiveSkillNodes);
+  if (Number(nodeCount) > 0) {
+    return;
+  }
+
+  const nodeIdBySlug = new Map<string, UUIDType>();
+
+  for (const node of PASSIVE_SKILL_NODES) {
+    const [createdNode] = await db
+      .insert(passiveSkillNodes)
+      .values({
+        id: faker.string.uuid(),
+        slug: node.slug,
+        name: node.name,
+        description: node.description,
+        tier: node.tier,
+        positionX: node.positionX,
+        positionY: node.positionY,
+        icon: node.icon,
+        cost: node.cost,
+        effectData: node.effectData,
+      })
+      .returning({
+        id: passiveSkillNodes.id,
+        slug: passiveSkillNodes.slug,
+      });
+
+    nodeIdBySlug.set(createdNode.slug, createdNode.id);
+  }
+
+  const edgeValues = PASSIVE_SKILL_EDGES.map(({ parent, child }) => {
+    const parentId = nodeIdBySlug.get(parent);
+    const childId = nodeIdBySlug.get(child);
+    if (!parentId || !childId) return null;
+    return {
+      id: faker.string.uuid(),
+      parentId,
+      childId,
+    };
+  }).filter((edge): edge is { id: UUIDType; parentId: UUIDType; childId: UUIDType } => Boolean(edge));
+
+  if (edgeValues.length) {
+    await db.insert(passiveSkillEdges).values(edgeValues);
+  }
+
+  console.log("Seeded passive skill tree");
+}
+
 async function seed() {
   await seedTruncateAllTables(db);
 
@@ -324,6 +491,8 @@ async function seed() {
 
     await createGameProfilesForUsers(allSeededUserIds);
     console.log("Created game profiles for seeded users");
+
+    await seedPassiveSkillTree();
 
     const createdStudentIds = createdStudents.map((student) => student.id);
     const creatorCourseIds = [

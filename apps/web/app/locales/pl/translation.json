@@ -131,6 +131,7 @@
     "dashboard": "Panel główny",
     "courses": "Kursy",
     "play": "Graj",
+    "skillTree": "Drzewko umiejętności",
     "findInApplication": "Znajdź w aplikacji",
     "categories": "Kategorie",
     "users": "Użytkownicy",
@@ -1786,7 +1787,8 @@
     "categories": "Kategorie",
     "createNewCourse": "Utwórz nowy kurs",
     "admin": "Administrator",
-    "play": "Graj"
+    "play": "Graj",
+    "skillTree": "Drzewko umiejętności"
   },
   "gamePage": {
     "title": "Codzienny dungeon",
@@ -1852,6 +1854,42 @@
         "title": "Zostałeś pokonany",
         "description": "Wygeneruj nowy dungeon lub spróbuj jeszcze raz."
       }
+    }
+  },
+  "skillTreePage": {
+    "title": "Drzewko pasywnych umiejętności",
+    "subtitle": "Wydawaj punkty, aby wzmacniać podziemia i odblokowywać premie.",
+    "description": "Najedź na węzeł, by zobaczyć szczegóły, a następnie kliknij, aby go odblokować.",
+    "availablePoints": "{{count}} punkt umiejętności dostępny",
+    "availablePoints_plural": "{{count}} punkty umiejętności dostępne",
+    "availablePoints_withCount": "{{count}} punktów umiejętności dostępnych",
+    "buttons": {
+      "reset": "Resetuj drzewko",
+      "resetting": "Resetowanie...",
+      "unlocking": "Odblokowywanie...",
+      "unavailable": "Zablokowane",
+      "unlock": "Odblokuj"
+    },
+    "states": {
+      "loading": "Ładujemy drzewko umiejętności...",
+      "error": "Nie udało się pobrać drzewka.",
+      "empty": "Brak dostępnych węzłów."
+    },
+    "legend": {
+      "locked": "Zablokowane",
+      "available": "Dostępne",
+      "unlocked": "Odblokowane"
+    },
+    "tooltip": {
+      "cost": "Koszt: {{cost}} pkt",
+      "requires": "Wymaga",
+      "effect": "Efekt"
+    },
+    "toast": {
+      "unlockSuccess": "Odblokowano umiejętność",
+      "unlockError": "Nie udało się odblokować węzła",
+      "resetSuccess": "Przywrócono punkty umiejętności",
+      "resetError": "Nie udało się zresetować drzewka"
     }
   },
   "lessonPreview": {
