@@ -130,7 +130,7 @@ export class DungeonQuestionFactory {
   private buildSystemPrompt(enemyKind: EnemyKind) {
     const difficulty = enemyKind === "boss" ? "hard" : "medium";
 
-    return `You are an experienced biology teacher who prepares engaging quiz questions.
+    return `You are an experienced teacher who prepares engaging quiz questions.
 Always return EXACT JSON that follows the provided schema.
 Every question must include an explanation string (write "Reasoning not available" if you cannot provide one).
 Difficulty field should be set to "${difficulty}" for every generated question.
