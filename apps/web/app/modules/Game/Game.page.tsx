@@ -42,11 +42,12 @@ const formatErrorMessage = (payload?: DungeonErrorShape, fallback?: string) => {
   return fallback;
 };
 
-const QUESTION_MODAL_DELAY_MS = 1000;
+const QUESTION_MODAL_DELAY_MS = 2000;
 
 export default function GamePage() {
   const { t } = useTranslation();
   const [hasStarted, setHasStarted] = useState(false);
+  const [defeatAcknowledged, setDefeatAcknowledged] = useState(false);
   const queryClient = useQueryClient();
   const dungeonQuery = useDungeon();
   const autoGenerateAttempted = useRef(false);
@@ -77,6 +78,7 @@ export default function GamePage() {
   const resetRunMutation = useResetDungeonRun({
     onSuccess: (data) => {
       queryClient.setQueryData(dungeonRunQueryKey, data);
+      setDefeatAcknowledged(false);
       setHasStarted(true);
     },
     onError: (error) => {
@@ -94,6 +96,12 @@ export default function GamePage() {
     regenerateMutation.isPending ||
     (Boolean(dungeon) && runQuery.isLoading);
   const isDefeated = runState?.status === "lost";
+
+  useEffect(() => {
+    if (!isDefeated) {
+      setDefeatAcknowledged(false);
+    }
+  }, [isDefeated]);
 
   const shouldAutoGenerate = useMemo(() => {
     if (!dungeonQuery.isError) return false;
@@ -133,16 +141,11 @@ export default function GamePage() {
   const handleStartGame = () => {
     if (hasStarted) return;
     setHasStarted(true);
+    setDefeatAcknowledged(false);
     if (!isBusy && (!dungeon || !runState)) {
       handleManualGenerate();
     }
   };
-
-  useEffect(() => {
-    if (isDefeated) {
-      setHasStarted(false);
-    }
-  }, [isDefeated]);
 
   const errorContent = dungeonQuery.error;
   const showError = dungeonQuery.isError && !shouldAutoGenerate;
@@ -211,14 +214,23 @@ export default function GamePage() {
         run={runState}
         onRegenerate={handleRegenerate}
         onManualGenerate={handleManualGenerate}
+        onDefeatReady={handleDefeatReady}
       />
     );
   };
 
+  const handleDefeatReady = useCallback(() => {
+    setDefeatAcknowledged((prev) => {
+      if (prev) return prev;
+      setHasStarted(false);
+      return true;
+    });
+  }, []);
+
   const renderStartScreen = () => (
     <StartScreen
       isBusy={isBusy}
-      isDefeated={Boolean(isDefeated)}
+      isDefeated={defeatAcknowledged}
       onPlay={handleStartGame}
       onRetry={() => resetRunMutation.mutate()}
       onRegenerate={handleRegenerate}
@@ -229,7 +241,7 @@ export default function GamePage() {
     />
   );
 
-  if (!hasStarted || isDefeated) {
+  if (!hasStarted) {
     return renderStartScreen();
   }
 
@@ -237,9 +249,6 @@ export default function GamePage() {
     <div className="flex h-full flex-col gap-6 text-white">
       <header className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between p-4">
         <div className="space-y-2">
-          <p className="details-sm font-semibold uppercase tracking-wide text-primary-200">
-            {t("gamePage.subtitle")}
-          </p>
           <h1 className="h4 text-white">{t("gamePage.title")}</h1>
           <p className="body-lg-md text-white/80">{t("gamePage.description")}</p>
         </div>
@@ -403,11 +412,13 @@ const CombatStage = ({
   run,
   onRegenerate,
   onManualGenerate,
+  onDefeatReady,
 }: {
   dungeon: DungeonData;
   run: DungeonRunState;
   onRegenerate: () => void;
   onManualGenerate: () => void;
+  onDefeatReady?: () => void;
 }) => {
   const { t } = useTranslation();
   const { toast } = useToast();
@@ -418,6 +429,7 @@ const CombatStage = ({
   const [lastQuestionSnapshot, setLastQuestionSnapshot] = useState<DungeonQuestion | null>(null);
   const [questionModalDelayActive, setQuestionModalDelayActive] = useState(false);
   const questionDelayTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const defeatReadyRef = useRef(false);
 
   const combatMachine = useMemo(() => createCombatMachine(), []);
   const [state, send] = useMachine(combatMachine);
@@ -532,6 +544,21 @@ const CombatStage = ({
   const isFinalBattle = state.matches("completed") || run.status === "won";
   const showQuestionResumeButton =
     Boolean(modalQuestion) && isQuestionModalOpen && questionDialogDismissed && !questionModalDelayActive;
+  const defeatReady =
+    run.status === "lost" &&
+    !isRunInProgress &&
+    !shouldShowQuestionDialog &&
+    !pendingWrongAnswer &&
+    !questionModalDelayActive;
+
+  useEffect(() => {
+    if (defeatReady && !defeatReadyRef.current) {
+      defeatReadyRef.current = true;
+      onDefeatReady?.();
+    } else if (!defeatReady) {
+      defeatReadyRef.current = false;
+    }
+  }, [defeatReady, onDefeatReady]);
 
   const handleAnswer = (answer: DungeonQuestion["answers"][number]) => {
     if (
@@ -589,7 +616,7 @@ const CombatStage = ({
   };
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="relative flex h-full flex-col">
       <div className="flex-1">
         <Battlefield
           enemy={currentEnemy}
@@ -604,12 +631,10 @@ const CombatStage = ({
       </div>
 
       {showQuestionResumeButton && (
-        <div className="relative mx-auto h-0">
-        <div className="absolute bottom-24 z-10 left-1/2 -translate-x-1/2">
-          <Button onClick={() => setQuestionDialogDismissed(false)}>
+        <div className="pointer-events-none absolute inset-x-0 bottom-32 z-30 flex justify-center">
+          <Button className="pointer-events-auto" onClick={() => setQuestionDialogDismissed(false)}>
             {t("gamePage.actions.continue")}
           </Button>
-        </div>
         </div>
       )}
 

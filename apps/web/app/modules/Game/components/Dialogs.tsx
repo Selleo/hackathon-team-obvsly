@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import ScrollTexture from "~/assets/game/scroll.png";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -21,7 +22,7 @@ type QuestionDialogProps = {
   isSubmitting: boolean;
   onAnswer: (answer: DungeonQuestion["answers"][number]) => void;
   onContinue: () => void;
-  onOpenChange: (open: boolean) => void;
+  onOpenChange?: (open: boolean) => void;
 };
 
 export const QuestionDialog = ({
@@ -35,39 +36,65 @@ export const QuestionDialog = ({
   onOpenChange,
 }: QuestionDialogProps) => {
   const { t } = useTranslation();
-  if (!question) return null;
+  const hasQuestion = Boolean(question);
   const showExplanation = Boolean(pendingWrongAnswer);
   const disableAnswers = isSubmitting || Boolean(selectedAnswer) || showExplanation;
+  const answers = question?.answers ?? [];
+  const questionText = question?.question ?? "";
+  const SCROLL_SIZE = 1024;
+  const VISIBLE_TAB = 80;
+  const CONTENT_WIDTH = 430;
+  const CONTENT_HEIGHT = 570;
+  const COLLAPSED_OFFSET = SCROLL_SIZE - VISIBLE_TAB;
+  const OPEN_OFFSET = Math.max(0, SCROLL_SIZE - 900);
+
+  if (!hasQuestion && !showExplanation) return null;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="border-none bg-transparent p-0 text-neutral-900 shadow-none">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center">
+      <motion.div
+        initial={false}
+        animate={{ y: open ? OPEN_OFFSET : COLLAPSED_OFFSET }}
+        transition={{ duration: 0.85, ease: "easeInOut" }}
+        className="pointer-events-auto px-4 pb-3"
+        style={{ width: SCROLL_SIZE, height: SCROLL_SIZE }}
+      >
         <div
-          className="rounded-[32px] border border-amber-200/80 bg-cover bg-center p-6 shadow-2xl overflow-visible"
+          className="relative flex h-full flex-col items-center justify-center overflow-hidden bg-cover bg-center"
           style={{
             backgroundImage: `url(${ScrollTexture})`,
-            backgroundSize: "165% 165%",
+            backgroundSize: "cover",
             backgroundRepeat: "no-repeat",
             backgroundPosition: "center",
           }}
         >
-          <DialogHeader className="text-left text-amber-900">
-            <DialogTitle className="text-2xl font-serif">{t("gamePage.modals.question.title")}</DialogTitle>
-            <DialogDescription className="text-base text-amber-900/80">
-              {question.question}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="mt-6 space-y-3">
-            {question.answers.map((answer) => {
-              const isSelected = selectedAnswer === answer.label;
-              return (
+          <button
+            type="button"
+            onClick={() => onOpenChange?.(!open)}
+            aria-label={open ? t("common.button.close") : t("gamePage.actions.continue")}
+            className="absolute left-1/2 top-8 flex h-9 w-48 -translate-x-1/2 items-center justify-center rounded-full border border-white/40 bg-black/55 text-xs font-semibold uppercase tracking-[0.4em] text-white/80 transition hover:text-white"
+          >
+            {open ? t("common.button.close") : t("gamePage.actions.continue")}
+          </button>
+          <div
+            className="flex flex-col gap-4 overflow-hidden rounded-[24px] bg-black/45 p-6 text-white shadow-inner"
+            style={{ width: CONTENT_WIDTH, height: CONTENT_HEIGHT }}
+          >
+            <div>
+              <p className="text-2xl font-serif">{questionText}</p>
+            </div>
+            <div className="flex-1 space-y-3 overflow-y-auto pr-1">
+              {answers.length > 0 ? (
+                answers.map((answer) => {
+                  const isSelected = selectedAnswer === answer.label;
+                  return (
                 <button
                   key={answer.label}
                   className={cn(
-                    "w-full rounded-xl border border-amber-200/70 bg-white/70 px-4 py-3 text-left text-amber-950 transition",
+                    "w-full rounded-xl border border-white/40 bg-black/40 px-4 py-3 text-left text-white transition",
                     isSelected &&
-                      (answer.isCorrect ? "border-emerald-500 bg-emerald-100" : "border-red-400 bg-red-100"),
-                    !selectedAnswer && !showExplanation && "hover:border-amber-400 hover:bg-white",
+                      (answer.isCorrect ? "border-emerald-500 bg-emerald-700/60" : "border-red-500 bg-red-700/60"),
+                    !selectedAnswer && !showExplanation && "hover:border-white/60 hover:bg-black/30",
                     disableAnswers && "opacity-70 disabled:cursor-not-allowed",
                   )}
                   disabled={disableAnswers}
@@ -76,23 +103,29 @@ export const QuestionDialog = ({
                   <span className="mr-2 font-semibold">{answer.label}.</span>
                   {answer.content}
                 </button>
-              );
-            })}
-          </div>
-          {showExplanation && (
-            <div className="mt-5 rounded-2xl border border-dashed border-orange-400 bg-orange-50/80 p-4 text-sm text-orange-900">
-              <p className="font-semibold">{t("gamePage.modals.question.explanation")}</p>
-              <p className="mt-2">
-                {pendingWrongAnswer?.explanation || t("gamePage.modals.question.noExplanation")}
-              </p>
-              <Button className="mt-4" onClick={onContinue}>
-                {t("gamePage.actions.continue")}
-              </Button>
+                  );
+                })
+              ) : (
+                <p className="rounded-xl border border-white/30 bg-black/30 px-4 py-3 text-sm text-white/70">
+                  {t("gamePage.modals.question.title")}
+                </p>
+              )}
             </div>
-          )}
+            {showExplanation && (
+              <div className="rounded-2xl border border-dashed border-orange-400 bg-orange-50/90 p-4 text-sm text-orange-900">
+                <p className="font-semibold">{t("gamePage.modals.question.explanation")}</p>
+                <p className="mt-2">
+                  {pendingWrongAnswer?.explanation || t("gamePage.modals.question.noExplanation")}
+                </p>
+                <Button className="mt-4" onClick={onContinue}>
+                  {t("gamePage.actions.continue")}
+                </Button>
+              </div>
+            )}
+          </div>
         </div>
-      </DialogContent>
-    </Dialog>
+      </motion.div>
+    </div>
   );
 };
 
