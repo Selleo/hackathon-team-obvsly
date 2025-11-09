@@ -1834,6 +1834,49 @@
       "retry": "Try again",
       "resetting": "Resetting..."
     },
+    "tabs": {
+      "game": "Combat",
+      "skillTree": "Skill Tree",
+      "inventory": "Inventory"
+    },
+    "tabsDescription": {
+      "game": "Enter today's dungeon run",
+      "skillTree": "Spend passive skill points",
+      "inventory": "Preview upcoming equipment"
+    },
+    "inventory": {
+      "title": "Equipment is on its way",
+      "description": "Soon you will manage weapons and armor that influence each dungeon attempt.",
+      "cta": "Coming soon",
+      "empty": "Slot locked",
+      "sampleTitle": "Concept gear",
+      "sampleSubtitle": "Preview bonuses that will appear here shortly",
+      "rarity": {
+        "legendary": "Legendary",
+        "epic": "Epic",
+        "rare": "Rare"
+      },
+      "items": {
+        "flameBlade": {
+          "name": "Flamebound Blade",
+          "bonus": "+15% damage against mobs"
+        },
+        "obsidianShield": {
+          "name": "Obsidian Bulwark",
+          "bonus": "-20% damage taken on failed answers"
+        },
+        "wisdomCharm": {
+          "name": "Charm of Wisdom",
+          "bonus": "+10% XP after each encounter"
+        }
+      },
+      "slots": {
+        "weapon": "Weapon",
+        "shield": "Shield",
+        "armor": "Armor",
+        "trinket": "Trinket"
+      }
+    },
     "loading": {
       "title": "Preparing your dungeon",
       "description": "We are collecting your courses and generating fresh questions."

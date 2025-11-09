@@ -1823,6 +1823,49 @@
       "retry": "Spróbuj ponownie",
       "resetting": "Resetowanie..."
     },
+    "tabs": {
+      "game": "Walka",
+      "skillTree": "Drzewko umiejętności",
+      "inventory": "Ekwipunek"
+    },
+    "tabsDescription": {
+      "game": "Rozpocznij dzisiejszy dungeon",
+      "skillTree": "Wydaj pasywne punkty",
+      "inventory": "Wkrótce zarządzanie sprzętem"
+    },
+    "inventory": {
+      "title": "Ekwipunek już w drodze",
+      "description": "Niedługo dobierzesz broń i pancerz wpływające na każdy bieg dungeonu.",
+      "cta": "Już wkrótce",
+      "empty": "Slot zablokowany",
+      "sampleTitle": "Przykładowy sprzęt",
+      "sampleSubtitle": "Podgląd premii, które wkrótce odblokujesz",
+      "rarity": {
+        "legendary": "Legendarny",
+        "epic": "Epicki",
+        "rare": "Rzadki"
+      },
+      "items": {
+        "flameBlade": {
+          "name": "Płomienny Ostrzator",
+          "bonus": "+15% obrażeń przeciw mobom"
+        },
+        "obsidianShield": {
+          "name": "Obsydianowa Tarcza",
+          "bonus": "-20% otrzymanych obrażeń przy błędach"
+        },
+        "wisdomCharm": {
+          "name": "Amulet Mądrości",
+          "bonus": "+10% XP po każdej potyczce"
+        }
+      },
+      "slots": {
+        "weapon": "Broń",
+        "shield": "Tarcza",
+        "armor": "Pancerz",
+        "trinket": "Artefakt"
+      }
+    },
     "loading": {
       "title": "Przygotowujemy dungeon",
       "description": "Zbieramy Twoje kursy i tworzymy nowe pytania."
